@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retina_home">首頁</string>
+    <string name="retina_search">搜尋</string>
+    <string name="retina_library">影片庫</string>
+    <string name="retina_recent">最近觀看</string>
+    <string name="retina_stream">網路串流</string>
+    <string name="retina_search_videos">搜尋影片</string>
+    <string name="retina_search_settings">搜尋設定</string>
+    <string name="retina_no_settings">找不到相符的設定</string>
+    <string name="retina_clear">清除搜尋</string>
+    <string name="retina_back">返回</string>
+    <string name="retina_all_videos">影片</string>
+    <string name="retina_folders">資料夾</string>
+    <string name="retina_unknown_folder">其他影片</string>
+    <string name="retina_browse_folders">依資料夾瀏覽</string>
+    <string name="retina_results">搜尋結果</string>
+    <string name="retina_empty_history">播放過的影片會顯示在這裡。</string>
+    <string name="retina_empty_library">裝置上找不到影片。</string>
+    <string name="retina_empty_search">找不到相符的影片。</string>
+    <string name="retina_media_permission">允許存取裝置上的影片，即可在影片庫中瀏覽。</string>
+    <string name="retina_media_allow">允許存取影片</string>
+    <string name="retina_media_manage">管理影片存取權限</string>
+    <string name="retina_loading">正在載入影片…</string>
+    <string name="retina_load_failed">無法載入影片。</string>
+    <string name="retina_retry">再試一次</string>
+    <string name="retina_sources">開啟影片</string>
+    <string name="retina_browse_files">瀏覽檔案</string>
+    <string name="retina_open_document">選擇檔案</string>
+    <string name="retina_open_folder">選擇資料夾</string>
+    <string name="retina_saved_folder">上次開啟的資料夾</string>
+    <string name="retina_folder_unavailable">無法存取此資料夾。</string>
+    <string name="retina_picker_unavailable">此裝置沒有系統檔案選擇器。</string>
+    <string name="retina_grid">格狀檢視</string>
+    <string name="retina_list">清單檢視</string>
+    <string name="retina_sort">影片排序</string>
+    <string name="retina_sort_recent">最近新增</string>
+    <string name="retina_sort_name">名稱</string>
+    <string name="retina_history_remove">從最近觀看中移除</string>
+    <string name="retina_video_actions">影片操作</string>
+    <string name="retina_settings_playback">播放體驗</string>
+    <string name="retina_settings_advanced">工具與資訊</string>
+    <string name="retina_network_hint">輸入影片或直播串流的連結。</string>
+    <string name="retina_lock_controls">鎖定播放控制項</string>
+    <string name="retina_unlock_controls">解鎖播放控制項</string>
+    <string name="retina_picture_in_picture">子母畫面</string>
+    <plurals name="retina_video_count">
+        <item quantity="other">%d 部影片</item>
+    </plurals>
+</resources>

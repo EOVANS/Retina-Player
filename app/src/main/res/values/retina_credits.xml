@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="retina_developer_owner">Project Lead</string>
+    <string name="retina_developer_king">Dev King</string>
+    <string name="retina_developer_team">Development Team</string>
+    <string name="retina_developer_senior_dev">Senior Software Developer</string>
+    <string name="retina_developer_architect">Software Architect</string>
+    <string name="retina_developer_senior_engineer">Senior Software Engineer</string>
+    <string name="retina_developer_assistant">Development Assistant</string>
+    <string name="retina_developer_marketing">Software Marketing Executive</string>
+    <string name="retina_developer_from">From %1$s</string>
+    <string name="retina_developer_rights">The listed AI model names and logos belong to their respective owners.</string>
+    <string name="retina_license_entry">Open Source Licenses</string>
+    <string name="open_source_licenses" translatable="false">Open Source Licenses</string>
+    <string name="third_party_licenses" translatable="false">Third-Party Licenses</string>
+    <string name="close_license" translatable="false">Close</string>
+    <string name="license_no_browser" translatable="false">No browser available</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="RetinaColorIndigo">
+        <item name="colorPrimary">#BAC3FF</item>
+        <item name="android:colorAccent">#BAC3FF</item>
+        <item name="colorOnPrimary">#172358</item>
+        <item name="colorPrimaryContainer">#313C72</item>
+    </style>
+    <style name="RetinaColorOcean">
+        <item name="colorPrimary">#95CCFF</item>
+        <item name="android:colorAccent">#95CCFF</item>
+        <item name="colorOnPrimary">#003354</item>
+        <item name="colorPrimaryContainer">#16476C</item>
+    </style>
+    <style name="RetinaColorTeal">
+        <item name="colorPrimary">#70D8C7</item>
+        <item name="android:colorAccent">#70D8C7</item>
+        <item name="colorOnPrimary">#003730</item>
+        <item name="colorPrimaryContainer">#195049</item>
+    </style>
+    <style name="RetinaColorViolet">
+        <item name="colorPrimary">#D3B9FF</item>
+        <item name="android:colorAccent">#D3B9FF</item>
+        <item name="colorOnPrimary">#381D5E</item>
+        <item name="colorPrimaryContainer">#513875</item>
+    </style>
+    <style name="RetinaColorRose">
+        <item name="colorPrimary">#FFB1C7</item>
+        <item name="android:colorAccent">#FFB1C7</item>
+        <item name="colorOnPrimary">#5A1830</item>
+        <item name="colorPrimaryContainer">#6B2C40</item>
+    </style>
+    <style name="RetinaColorAmber">
+        <item name="colorPrimary">#E9C26B</item>
+        <item name="android:colorAccent">#E9C26B</item>
+        <item name="colorOnPrimary">#432C00</item>
+        <item name="colorPrimaryContainer">#5B4309</item>
+    </style>
+</resources>

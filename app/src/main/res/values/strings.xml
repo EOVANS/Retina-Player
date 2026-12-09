@@ -2,9 +2,62 @@
 <!-- This file contains resource definitions for displayed strings, allowing
      them to be changed based on the locale and options. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Quality enhancement -->
+    <string name="enhancement_title">Quality enhancement</string>
+    <string name="enhancement_section_profile">Mode</string>
+    <string name="enhancement_profile_off">Off</string>
+    <string name="enhancement_profile_quality">Quality first</string>
+    <string name="enhancement_profile_smooth">Smoothness first</string>
+    <string name="enhancement_profile_balanced">Balanced</string>
+    <string name="enhancement_section_superres">Sharper picture</string>
+    <string name="enhancement_section_superres_hint">AI upscaling restores sharpness and detail. Heavier modes look better but use more power.</string>
+    <string name="enhancement_sr_off">Off</string>
+    <string name="enhancement_sr_off_note">Keep the original picture</string>
+    <string name="enhancement_sr_mode_a">Anime · Crisp lines</string>
+    <string name="enhancement_sr_mode_a_note">Anime4K Mode A · lightest</string>
+    <string name="enhancement_sr_mode_b">Anime · More detail</string>
+    <string name="enhancement_sr_mode_b_note">Anime4K Mode B · balanced</string>
+    <string name="enhancement_sr_mode_c">Anime · Strong cleanup</string>
+    <string name="enhancement_sr_mode_c_note">Anime4K Mode C · heaviest</string>
+    <string name="enhancement_sr_gsr">Live action · Extra detail</string>
+    <string name="enhancement_sr_gsr_note">Qualcomm GSR · not integrated yet</string>
+    <string name="enhancement_section_interp">Smoother motion</string>
+    <string name="enhancement_section_interp_hint">Adds in-between frames so camera pans and action feel smoother.</string>
+    <string name="enhancement_interp_off">Off</string>
+    <string name="enhancement_interp_off_note">Play every original frame</string>
+    <string name="enhancement_interp_auto">Auto (recommended)</string>
+    <string name="enhancement_interp_auto_note">ANVIL NPU (MEMC) · not integrated yet</string>
+
+    <string name="enhancement_reason_no_video">This file has no picture track</string>
+    <string name="enhancement_reason_gles_old">This phone\'s graphics chip is too old (OpenGL ES 3.0 required)</string>
+    <string name="enhancement_reason_qnn_missing">The interpolation add-on is missing from this installation</string>
+    <string name="enhancement_reason_device_unsupported">Smart interpolation needs a Snapdragon 8 Gen2 or newer phone</string>
+    <string name="enhancement_reason_not_h264">Only H.264 videos can be interpolated</string>
+    <string name="enhancement_reason_resolution">Only videos up to 1080p can be interpolated</string>
+    <string name="enhancement_reason_interp_pending">Smart interpolation is still in development</string>
+    <string name="enhancement_reason_gsr_pending">Live-action super resolution is still in development</string>
+    <string name="enhancement_reason_shader_unavailable">Enhancement files could not be prepared on this phone</string>
+    <string name="enhancement_reason_available">Ready on this phone and video</string>
+
+    <string name="enhancement_summary_none">Enhancement is off</string>
+    <string name="enhancement_summary">Sharpness: %1$s · Smoothness: %2$s</string>
+    <string name="enhancement_summary_all_unavailable">This phone or video can\'t use enhancement. Normal playback still works.</string>
+    <string name="enhancement_shader_failed">This mode didn\'t work on this phone, so super resolution was turned off.</string>
+    <string name="enhancement_interp_value_off">off</string>
+    <string name="enhancement_interp_value_auto">auto</string>
+    <string name="enhancement_sr_value_off">off</string>
+    <string name="enhancement_sr_value_a">Anime A</string>
+    <string name="enhancement_sr_value_b">Anime B</string>
+    <string name="enhancement_sr_value_c">Anime C</string>
+    <string name="enhancement_sr_value_gsr">Live-action GSR</string>
+    <string name="enhancement_status_sr">SR %1$s</string>
+    <string name="enhancement_status_memc">MEMC</string>
+    <string name="enhancement_status_both">SR %1$s · MEMC</string>
+
     <!-- Simple strings. -->
-    <string name="mpv_activity">mpv</string>
-    <string name="label_share_intent">Play in mpv</string>
+    <string name="app_name" translatable="false">Retina Player</string>
+    <string name="mpv_activity">Retina Player</string>
+    <string name="label_share_intent">Play in Retina Player</string>
     <string name="title_activity_settings">Settings</string>
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Cancel</string>
@@ -70,6 +123,7 @@
     <string name="action_open_url">Open URL</string>
     <string name="action_open_doc">Open document</string>
     <string name="action_open_doc_tree">Open document tree</string>
+    <string name="action_open_video">Open video file</string>
     <string name="action_pick_file">Pick file</string>
     <string name="action_pick_file_old">Pick file (legacy)</string>
     <string name="action_external_storage">External storage</string>

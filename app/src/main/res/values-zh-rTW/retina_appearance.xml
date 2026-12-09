@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_appearance">外觀</string>
+    <string name="settings_language">語言</string>
+    <string name="settings_language_hint">選擇應用程式介面使用的語言。</string>
+    <string name="settings_language_system">跟隨系統</string>
+    <string name="settings_theme_mode">主題模式</string>
+    <string name="settings_theme_mode_hint">選擇淺色、深色或跟隨系統外觀。</string>
+    <string name="settings_theme_system">跟隨系統</string>
+    <string name="settings_theme_light">淺色</string>
+    <string name="settings_theme_dark">深色</string>
+</resources>

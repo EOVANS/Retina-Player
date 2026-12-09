@@ -14,6 +14,9 @@ import `is`.xyz.mpv.MPVLib.MpvFormat.MPV_FORMAT_INT64
 import `is`.xyz.mpv.MPVLib.MpvFormat.MPV_FORMAT_NONE
 import `is`.xyz.mpv.MPVLib.MpvFormat.MPV_FORMAT_STRING
 import kotlin.reflect.KProperty
+import java.io.File
+import `is`.xyz.mpv.ui.PlaybackOptions
+import `is`.xyz.mpv.enhancement.DevicePerformance
 
 internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(context, attrs) {
     override fun initOptions() {
@@ -62,7 +65,8 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         )
 
         for ((preferenceName, mpvOption) in opts) {
-            val preference = sharedPreferences.getString(preferenceName, "")
+            val default = if (mpvOption == "alang" || mpvOption == "slang") "eng" else ""
+            val preference = sharedPreferences.getString(preferenceName, default)
             if (!preference.isNullOrBlank())
                 MPVLib.setOptionString(mpvOption, preference)
         }
@@ -75,10 +79,11 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
             MPVLib.setOptionString("deband", "yes")
         }
 
-        val vidsync = sharedPreferences.getString("video_sync", resources.getString(R.string.pref_video_interpolation_sync_default))
-        MPVLib.setOptionString("video-sync", vidsync!!)
-
-        if (sharedPreferences.getBoolean("video_interpolation", false))
+        val interpolate = sharedPreferences.getBoolean("video_interpolation", DevicePerformance.temporalInterpolation(context))
+        val defaultSync = if (interpolate) "display-resample" else resources.getString(R.string.pref_video_interpolation_sync_default)
+        val vidsync = sharedPreferences.getString("video_sync", defaultSync) ?: defaultSync
+        MPVLib.setOptionString("video-sync", if (interpolate && !vidsync.startsWith("display-")) defaultSync else vidsync)
+        if (interpolate)
             MPVLib.setOptionString("interpolation", "yes")
 
         if (sharedPreferences.getBoolean("gpudebug", false))
@@ -103,15 +108,36 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         val cacheMegs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) 64 else 32
         MPVLib.setOptionString("demuxer-max-bytes", "${cacheMegs * 1024 * 1024}")
         MPVLib.setOptionString("demuxer-max-back-bytes", "${cacheMegs * 1024 * 1024}")
-        //
-        val screenshotDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-        screenshotDir.mkdirs()
+        val screenshotDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: context.filesDir
         MPVLib.setOptionString("screenshot-directory", screenshotDir.path)
+        MPVLib.setOptionString("watch-later-directory", File(context.filesDir, "watch_later").path)
+        MPVLib.setOptionString("screenshot-format", PlaybackOptions.screenshotFormat(sharedPreferences))
+        val timestamp = if (sharedPreferences.getBoolean("screenshot_timestamp", true)) "-%tY%tm%td-%tH%tM%tS" else ""
+        MPVLib.setOptionString("screenshot-template", PlaybackOptions.screenshotTemplate(sharedPreferences) + timestamp)
+        sharedPreferences.getString("hdr_output", null)?.takeIf { it != "auto" }?.let {
+            MPVLib.setOptionString("target-trc", it)
+        }
+        sharedPreferences.getString("hdr_mapping", null)?.takeIf { it != "auto" }?.let {
+            MPVLib.setOptionString("tone-mapping", it)
+        }
+        sharedPreferences.getString("hdr_peak", null)?.toIntOrNull()?.takeIf { it > 0 }?.let {
+            MPVLib.setOptionString("target-peak", it.toString())
+        }
+        if (sharedPreferences.getBoolean("remember_speed", false)) {
+            sharedPreferences.getString("last_speed", null)?.let { MPVLib.setOptionString("speed", it) }
+        }
+        if (sharedPreferences.getBoolean("remember_aspect", false)) {
+            sharedPreferences.getString("last_aspect", null)?.let { MPVLib.setOptionString("video-aspect-override", it) }
+            sharedPreferences.getString("last_panscan", null)?.let { MPVLib.setOptionString("panscan", it) }
+        }
     }
 
     override fun postInitOptions() {
         // we need to call write-watch-later manually
         MPVLib.setOptionString("save-position-on-quit", "no")
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        MPVLib.setOptionString("resume-playback", if (prefs.getString("resume_mode", "continue") == "restart") "no" else "yes")
+        MPVLib.setOptionString("watch-later-options-remove", "speed,panscan,video-aspect-override")
     }
 
     fun onPointerEvent(event: MotionEvent): Boolean {

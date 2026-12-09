@@ -10,6 +10,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.databinding.InterpolationPrefBinding
+import `is`.xyz.mpv.enhancement.DevicePerformance
 
 class InterpolationDialogPreference(
     context: Context,
@@ -57,12 +58,15 @@ class InterpolationDialogPreference(
         sp = binding.videoSync as MaterialAutoCompleteTextView
 
         // populate switch
-        sw.isChecked = sharedPreferences?.getBoolean("${key}_interpolation", false) ?: false
+        val deviceDefault = DevicePerformance.temporalInterpolation(context)
+        sw.isChecked = sharedPreferences?.getBoolean("${key}_interpolation", deviceDefault) ?: deviceDefault
 
         // populate spinner
-        val s = sharedPreferences?.getString("${key}_sync", entryDefault) ?: entryDefault
+        val defaultSync = if (sw.isChecked) "display-resample" else entryDefault
+        val s = sharedPreferences?.getString("${key}_sync", defaultSync) ?: defaultSync
         sp.setText(s, false)
         sp.setSimpleItems(entries)
+        ensureSyncMode(sw.isChecked)
 
         // set listeners
         sw.setOnCheckedChangeListener { _, state -> ensureSyncMode(state) }

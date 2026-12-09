@@ -27,7 +27,9 @@
             android:layout_marginTop="60dp"
             android:layout_marginRight="24dp"
             android:layout_marginBottom="60dp"
-            android:background="#bf000000"
+            android:background="@drawable/retina_player_panel"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="6dp"
             android:orientation="vertical">
 
             <LinearLayout
@@ -35,6 +37,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="vertical"
+                android:paddingHorizontal="10dp"
+                android:paddingTop="4dp"
                 android:visibility="gone"
                 tools:visibility="visible">
 
@@ -88,6 +92,8 @@
                     android:layout_height="wrap_content"
                     android:minWidth="48dp"
                     android:minHeight="48dp"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/dialog_prev"
                     app:srcCompat="@drawable/ic_skip_previous_black_24dp"
                     app:tint="@color/tint_normal" />
 
@@ -107,7 +113,9 @@
                     android:layout_gravity="center_vertical"
                     android:layout_weight="100"
                     android:minHeight="24dp"
-                    android:progressBackgroundTint="@color/tint_seekbar_bg" />
+                    android:progressBackgroundTint="@color/tint_seekbar_bg"
+                    android:progressTint="#BBD0FF"
+                    android:thumbTint="#E5EDFF" />
 
                 <TextView
                     android:id="@+id/playbackDurationTxt"
@@ -125,6 +133,8 @@
                     android:layout_height="wrap_content"
                     android:minWidth="48dp"
                     android:minHeight="48dp"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/dialog_next"
                     app:srcCompat="@drawable/ic_skip_next_black_24dp"
                     app:tint="@color/tint_normal" />
 
@@ -143,6 +153,10 @@
                     style="?buttonBarButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/track_audio"
                     app:srcCompat="@drawable/ic_audiotrack_black_24dp"
                     app:tint="@color/tint_normal" />
 
@@ -151,14 +165,20 @@
                     style="?buttonBarButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/track_subs"
                     app:srcCompat="@drawable/ic_subtitles_black_24dp"
                     app:tint="@color/tint_normal" />
 
                 <ImageButton
                     android:id="@+id/playBtn"
                     style="?buttonBarButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="60dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/retina_player_play"
+                    android:contentDescription="@string/btn_play"
                     android:textColor="@android:color/white"
                     app:tint="@color/tint_normal"
                     tools:src="@drawable/ic_play_arrow_black_24dp" />
@@ -167,7 +187,10 @@
                     android:id="@+id/cycleDecoderBtn"
                     style="?buttonBarButtonStyle"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
+                    android:minWidth="48dp"
+                    android:paddingHorizontal="6dp"
+                    android:background="@drawable/retina_player_button"
                     android:textColor="@android:color/white"
                     tools:text="HW+" />
 
@@ -175,7 +198,10 @@
                     android:id="@+id/cycleSpeedBtn"
                     style="?buttonBarButtonStyle"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
+                    android:minWidth="48dp"
+                    android:paddingHorizontal="6dp"
+                    android:background="@drawable/retina_player_button"
                     android:textColor="@android:color/white"
                     tools:text="1.00X" />
 
@@ -187,8 +213,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
-            android:layout_alignParentTop="true"
-            android:layout_marginStart="16dp"
+            android:layout_below="@id/top_controls"
+            android:layout_alignWithParentIfMissing="true"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="8dp"
             android:shadowColor="#000000"
             android:shadowDx="1"
             android:shadowDy="1"
@@ -197,6 +225,26 @@
             android:visibility="gone"
             tools:text="60 FPS"
             tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/enhancementStatusTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_below="@id/statsTextView"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/retina_player_panel"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:shadowColor="#000000"
+            android:shadowDx="1"
+            android:shadowDy="1"
+            android:shadowRadius="1"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="SR A" />
 
         <TextView
             android:id="@+id/gestureTextView"
@@ -221,17 +269,21 @@
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
             android:layout_alignParentEnd="true"
-            android:alpha="0.5"
-            android:background="#bf000000"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/retina_player_top_panel"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="3dp"
             android:orientation="horizontal">
 
             <ImageButton
                 android:id="@+id/topLockBtn"
                 style="?buttonBarButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="40dp"
-                android:minHeight="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/retina_player_button"
+                android:contentDescription="@string/retina_lock_controls"
                 android:padding="4dp"
                 app:srcCompat="@drawable/ic_lock_24dp"
                 app:tint="@color/tint_normal" />
@@ -239,21 +291,32 @@
             <ImageButton
                 android:id="@+id/topPiPBtn"
                 style="?buttonBarButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="40dp"
-                android:minHeight="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/retina_player_button"
+                android:contentDescription="@string/retina_picture_in_picture"
                 android:padding="4dp"
                 app:srcCompat="@drawable/ic_picture_in_picture_24dp"
                 app:tint="@color/tint_normal" />
 
             <ImageButton
+                android:id="@+id/topEnhanceBtn"
+                style="?buttonBarButtonStyle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/enhancement_title"
+                android:background="@drawable/retina_player_play"
+                android:padding="4dp"
+                app:srcCompat="@drawable/ic_auto_awesome_24dp"
+                app:tint="@color/tint_normal" />
+
+            <ImageButton
                 android:id="@+id/topMenuBtn"
                 style="?buttonBarButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="40dp"
-                android:minHeight="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/retina_player_button"
+                android:contentDescription="@string/action_settings"
                 android:padding="4dp"
                 app:srcCompat="@drawable/ic_settings_black_24dp"
                 app:tint="@color/tint_normal" />
@@ -271,8 +334,11 @@
             android:layout_marginTop="24dp"
             android:layout_marginEnd="24dp"
             android:layout_marginBottom="24dp"
+            android:background="@drawable/retina_player_panel"
+            android:contentDescription="@string/retina_unlock_controls"
             android:visibility="gone"
-            app:srcCompat="@drawable/ic_lock_open_24dp" />
+            app:srcCompat="@drawable/ic_lock_open_24dp"
+            app:tint="@color/tint_normal" />
 
     </RelativeLayout>
 

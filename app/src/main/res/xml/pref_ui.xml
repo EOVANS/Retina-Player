@@ -1,50 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory app:title="@string/settings_appearance">
+        <is.xyz.mpv.ui.AppearancePreference
+            app:key="app_language"
+            app:title="@string/settings_language"
+            app:iconSpaceReserved="false"
+            app:icon="@drawable/ic_retina_language"
+            app:summary="@string/settings_language_hint" />
+
+        <is.xyz.mpv.ui.AppearancePreference
+            app:key="theme_mode"
+            app:title="@string/settings_theme_mode"
+            app:iconSpaceReserved="false"
+            app:icon="@drawable/ic_retina_theme"
+            app:summary="@string/settings_theme_mode_hint" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/retina_style">
+        <ListPreference
+            app:key="retina_style"
+            app:title="@string/retina_style_color"
+            app:iconSpaceReserved="false"
+            app:defaultValue="default"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_style_entries"
+            app:entryValues="@array/retina_style_values" />
+
+        <ListPreference
+            app:key="retina_md_color"
+            app:title="@string/retina_style_custom"
+            app:iconSpaceReserved="false"
+            app:defaultValue="indigo"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_md_colors"
+            app:entryValues="@array/retina_md_values" />
+    </PreferenceCategory>
+
+    <SwitchPreferenceCompat
+        app:key="playlist_exit_warning"
+        app:title="@string/pref_playlist_exit_warning_title"
+        app:iconSpaceReserved="false"
+        app:defaultValue="true"
+        app:summary="@string/pref_playlist_exit_warning_summary" />
 
     <ListPreference
-        android:defaultValue="@string/pref_auto_rotation_default"
+        app:key="no_ui_pause"
+        app:title="@string/pref_no_ui_pause_title"
         app:iconSpaceReserved="false"
-        android:key="auto_rotation"
-        android:summary="@string/pref_auto_rotation_summary"
-        android:entries="@array/auto_rotation_entries"
-        android:entryValues="@array/auto_rotation_values"
-        android:title="@string/pref_auto_rotation_title" />
-
-    <SwitchPreferenceCompat
-        app:iconSpaceReserved="false"
-        android:defaultValue="false"
-        android:key="display_media_title"
-        android:summary="@string/pref_display_media_title_summary"
-        android:title="@string/pref_display_media_title_title" />
-
-    <SwitchPreferenceCompat
-        app:iconSpaceReserved="false"
-        android:defaultValue="true"
-        android:key="bottom_controls"
-        android:summary=""
-        android:title="@string/pref_bottom_controls_title" />
-
-    <ListPreference
-        android:defaultValue="@string/pref_no_ui_pause_default"
-        app:iconSpaceReserved="false"
-        android:key="no_ui_pause"
-        android:summary="@string/pref_no_ui_pause_summary"
-        android:entries="@array/background_play_entries"
-        android:entryValues="@array/background_play_values"
-        android:title="@string/pref_no_ui_pause_title" />
-
-    <SwitchPreferenceCompat
-        android:defaultValue="true"
-        app:iconSpaceReserved="false"
-        android:key="playlist_exit_warning"
-        android:summary="@string/pref_playlist_exit_warning_summary"
-        android:title="@string/pref_playlist_exit_warning_title" />
-
-    <SwitchPreferenceCompat
-        android:defaultValue="false"
-        app:iconSpaceReserved="false"
-        android:key="remember_brightness"
-        android:summary="@string/pref_remember_brightness_summary"
-        android:title="@string/pref_remember_brightness_title" />
-
+        app:defaultValue="@string/pref_no_ui_pause_default"
+        app:useSimpleSummaryProvider="true"
+        app:entries="@array/background_play_entries"
+        app:entryValues="@array/background_play_values" />
 </PreferenceScreen>

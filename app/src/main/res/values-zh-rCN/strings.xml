@@ -2,9 +2,61 @@
 <!-- This file contains resource definitions for displayed strings, allowing
      them to be changed based on the locale and options. -->
 <resources>
+    <!-- Quality enhancement -->
+    <string name="enhancement_title">画质增强</string>
+    <string name="enhancement_section_profile">档位</string>
+    <string name="enhancement_profile_off">关闭增强</string>
+    <string name="enhancement_profile_quality">画质优先</string>
+    <string name="enhancement_profile_smooth">流畅优先</string>
+    <string name="enhancement_profile_balanced">均衡</string>
+    <string name="enhancement_section_superres">让画面更清晰</string>
+    <string name="enhancement_section_superres_hint">用 AI 修补模糊的线条和细节；档位越高越清晰，也更耗电。</string>
+    <string name="enhancement_sr_off">关闭</string>
+    <string name="enhancement_sr_off_note">保持原片画面</string>
+    <string name="enhancement_sr_mode_a">动画片 · 线条更清晰</string>
+    <string name="enhancement_sr_mode_a_note">Anime4K A 档 · 最省电</string>
+    <string name="enhancement_sr_mode_b">动画片 · 细节更丰富</string>
+    <string name="enhancement_sr_mode_b_note">Anime4K B 档 · 清晰与省电均衡</string>
+    <string name="enhancement_sr_mode_c">动画片 · 强力修复</string>
+    <string name="enhancement_sr_mode_c_note">Anime4K C 档 · 效果最强，最耗电</string>
+    <string name="enhancement_sr_gsr">实拍视频 · 细节增强</string>
+    <string name="enhancement_sr_gsr_note">骁龙 GSR · 尚未集成</string>
+    <string name="enhancement_section_interp">让画面更流畅</string>
+    <string name="enhancement_section_interp_hint">在相邻画面之间补出新的一帧，让镜头移动和打斗更顺滑。</string>
+    <string name="enhancement_interp_off">关闭</string>
+    <string name="enhancement_interp_off_note">按原片帧率播放</string>
+    <string name="enhancement_interp_auto">自动（推荐）</string>
+    <string name="enhancement_interp_auto_note">ANVIL 芯片补帧（MEMC）· 尚未集成</string>
+
+    <string name="enhancement_reason_no_video">这个文件没有画面</string>
+    <string name="enhancement_reason_gles_old">这台手机的图形性能不支持（需要 OpenGL ES 3.0）</string>
+    <string name="enhancement_reason_qnn_missing">缺少补帧组件（未安装 QNN 运行库）</string>
+    <string name="enhancement_reason_device_unsupported">智能补帧仅支持骁龙 8 Gen2 及更新机型</string>
+    <string name="enhancement_reason_not_h264">只有 H.264 编码的视频支持补帧</string>
+    <string name="enhancement_reason_resolution">只有 1080p 及以下清晰度的视频支持补帧</string>
+    <string name="enhancement_reason_interp_pending">智能补帧仍在开发中，暂不可用</string>
+    <string name="enhancement_reason_gsr_pending">实拍超分仍在开发中，暂不可用</string>
+    <string name="enhancement_reason_shader_unavailable">无法准备超分所需的着色器文件</string>
+    <string name="enhancement_reason_available">这台手机和当前视频可以使用</string>
+
+    <string name="enhancement_summary_none">未开启画质增强</string>
+    <string name="enhancement_summary">清晰度：%1$s · 流畅度：%2$s</string>
+    <string name="enhancement_summary_all_unavailable">这台手机或当前视频不支持增强，正常播放不受影响。</string>
+    <string name="enhancement_shader_failed">这台手机不支持该清晰度模式，已自动关闭超分。</string>
+    <string name="enhancement_interp_value_off">关闭</string>
+    <string name="enhancement_interp_value_auto">自动</string>
+    <string name="enhancement_sr_value_off">关闭</string>
+    <string name="enhancement_sr_value_a">动画 A</string>
+    <string name="enhancement_sr_value_b">动画 B</string>
+    <string name="enhancement_sr_value_c">动画 C</string>
+    <string name="enhancement_sr_value_gsr">实拍 GSR</string>
+    <string name="enhancement_status_sr">超分 %1$s</string>
+    <string name="enhancement_status_memc">插帧</string>
+    <string name="enhancement_status_both">超分 %1$s · 插帧</string>
+
     <!-- Simple strings. -->
-    <string name="mpv_activity">mpv</string>
-    <string name="label_share_intent">在 mpv 中播放</string>
+    <string name="mpv_activity">Retina Player</string>
+    <string name="label_share_intent">在 Retina Player 中播放</string>
     <string name="title_activity_settings">设置</string>
     <string name="dialog_ok">确定</string>
     <string name="dialog_cancel">取消</string>
@@ -70,6 +122,7 @@
     <string name="action_toggle_filter">切换过滤器</string>
     <string name="action_open_doc">打开目录</string>
     <string name="action_open_doc_tree">打开目录树</string>
+    <string name="action_open_video">打开视频文件</string>
     <string name="file_picker_old">文件选择器\n（旧版）</string>
 
     <!-- Strings related to Settings -->

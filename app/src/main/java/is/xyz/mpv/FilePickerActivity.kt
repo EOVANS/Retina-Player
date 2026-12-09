@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.filepicker.DocumentPickerFragment
 import `is`.xyz.filepicker.FilePickerFragment
 import `is`.xyz.mpv.databinding.FragmentFilepickerChoiceBinding
+import `is`.xyz.mpv.ui.VideoFileRules
 import java.io.File
 import java.io.FileFilter
 
@@ -159,15 +160,8 @@ class FilePickerActivity : AppCompatActivity(), AbstractFilePickerFragment.OnFil
                 return true
             }
             R.id.action_file_filter -> {
-                var old = false
-                fragment?.apply {
-                    old = filterPredicate != null
-                    filterPredicate = if (!old) MEDIA_FILE_FILTER else null
-                }
-                fragment2?.apply {
-                    old = filterPredicate != null
-                    filterPredicate = if (!old) MEDIA_DOC_FILTER else null
-                }
+                val old = getFilterState()
+                applyFilters(!old)
                 with (Toast.makeText(this, "", Toast.LENGTH_SHORT)) {
                     setText(if (!old) R.string.notice_show_media_files else R.string.notice_show_all_files)
                     show()
@@ -176,6 +170,18 @@ class FilePickerActivity : AppCompatActivity(), AbstractFilePickerFragment.OnFil
                 return true
             }
             else -> return false
+        }
+    }
+
+    private fun applyFilters(mediaOnly: Boolean) {
+        val rules = VideoFileRules(this)
+        fragment?.filterPredicate = FileFilter { file ->
+            rules.allows(file) && (!mediaOnly || file.name == ".nomedia" || MEDIA_FILE_FILTER.accept(file))
+        }
+        fragment2?.filterPredicate = Predicate { doc ->
+            val path = doc.uri.lastPathSegment?.substringAfter(':') ?: doc.displayName
+            rules.allows(doc.displayName, path) &&
+                (!mediaOnly || doc.displayName == ".nomedia" || MEDIA_DOC_FILTER.test(doc))
         }
     }
 
@@ -200,8 +206,7 @@ class FilePickerActivity : AppCompatActivity(), AbstractFilePickerFragment.OnFil
         Log.v(TAG, "FilePickerActivity: showing file picker")
         val sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this)
 
-        if (getFilterState())
-            fragment!!.filterPredicate = MEDIA_FILE_FILTER
+        applyFilters(getFilterState())
 
         var defaultPathStr = intent.getStringExtra("default_path")
         if (defaultPathStr.isNullOrEmpty()) {
@@ -269,7 +274,7 @@ class FilePickerActivity : AppCompatActivity(), AbstractFilePickerFragment.OnFil
     private fun initDocPicker(root: Uri) {
         Log.v(TAG, "FilePickerActivity: showing document picker at \"$root\"")
         assert(fragment2 == null)
-        fragment2 = MPVDocumentPickerFragment(root)
+        fragment2 = MPVDocumentPickerFragment(root, VideoFileRules(this).showNomedia)
         supportActionBar?.show()
 
         val defaultPathStr = intent.getStringExtra("default_path")
@@ -279,8 +284,7 @@ class FilePickerActivity : AppCompatActivity(), AbstractFilePickerFragment.OnFil
             }
         }
 
-        if (getFilterState())
-            fragment2!!.filterPredicate = MEDIA_DOC_FILTER
+        applyFilters(getFilterState())
 
         with (supportFragmentManager.beginTransaction()) {
             setReorderingAllowed(true)
@@ -358,7 +362,10 @@ class FilePickerActivity : AppCompatActivity(), AbstractFilePickerFragment.OnFil
         // mpv doesn't know about child items of content URLs, but we can do it here
         // (this won't do recursive on-demand expansion like normal file paths do)
         val items = f.listDir(uri)
-        val paths = items.filter { !it.isDirectory }.map { f.pathToString(it.uri) }.toTypedArray()
+        if (!VideoFileRules(this).showNomedia && items.any { it.displayName == ".nomedia" }) return
+        val paths = items.filter {
+            !it.isDirectory && it.displayName != ".nomedia" && (f.filterPredicate?.test(it) != false)
+        }.map { f.pathToString(it.uri) }.toTypedArray()
         if (paths.isNotEmpty())
             finishWithResult(RESULT_OK, null, paths)
     }

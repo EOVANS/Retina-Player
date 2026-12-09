@@ -1,23 +1,164 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory app:title="@string/retina_file_management">
+        <Preference
+            app:key="file_blacklist"
+            app:title="@string/retina_blacklist"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            app:key="show_nomedia"
+            app:title="@string/retina_nomedia"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false"
+            app:summary="@string/retina_nomedia_hint" />
+
+        <SwitchPreferenceCompat
+            app:key="show_hidden_files"
+            app:title="@string/retina_hidden_files"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/retina_screenshot">
+        <EditTextPreference
+            app:key="screenshot_name"
+            app:title="@string/retina_screenshot_template"
+            app:iconSpaceReserved="false"
+            app:defaultValue="retina-%n"
+            app:useSimpleSummaryProvider="true"
+            app:dialogMessage="@string/retina_screenshot_template_hint" />
+
+        <SwitchPreferenceCompat
+            app:key="screenshot_timestamp"
+            app:title="@string/retina_screenshot_time"
+            app:iconSpaceReserved="false"
+            app:defaultValue="true" />
+
+        <ListPreference
+            app:key="screenshot_format"
+            app:title="@string/retina_screenshot_format"
+            app:iconSpaceReserved="false"
+            app:defaultValue="png"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_screenshot_formats"
+            app:entryValues="@array/retina_screenshot_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/retina_super_resolution">
+        <ListPreference
+            app:key="enh_superres"
+            app:title="@string/retina_super_resolution_default"
+            app:iconSpaceReserved="false"
+            app:defaultValue="auto"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_sr_entries"
+            app:entryValues="@array/retina_sr_values" />
+
+        <is.xyz.mpv.preferences.ScalerDialogPreference
+            app:key="video_scale"
+            app:title="@string/pref_video_upscale_title"
+            app:iconSpaceReserved="false"
+            app:entries="@array/scaler_list" />
+
+        <is.xyz.mpv.preferences.ScalerDialogPreference
+            app:key="video_downscale"
+            app:title="@string/pref_video_downscale_title"
+            app:iconSpaceReserved="false"
+            app:entries="@array/scaler_list" />
+
+        <ListPreference
+            app:key="video_debanding"
+            app:title="@string/pref_video_debanding_title"
+            app:iconSpaceReserved="false"
+            app:defaultValue=""
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/deband_entries"
+            app:entryValues="@array/deband_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/retina_interpolation">
+        <Preference
+            app:key="enh_interpolation_status"
+            app:title="@string/retina_anvil_interpolation"
+            app:iconSpaceReserved="false"
+            app:selectable="false" />
+
+        <is.xyz.mpv.preferences.InterpolationDialogPreference
+            app:key="video"
+            app:title="@string/retina_gpu_interpolation"
+            app:iconSpaceReserved="false"
+            app:sync_entries="@array/video_sync"
+            app:sync_default="@string/pref_video_interpolation_sync_default"
+            app:dialogMessage="@string/pref_video_interpolation_message" />
+
+        <is.xyz.mpv.preferences.ScalerDialogPreference
+            app:key="video_tscale"
+            app:title="@string/pref_video_tscale_title"
+            app:iconSpaceReserved="false"
+            app:entries="@array/temporal_scaler_list"
+            app:summary="@string/pref_video_tscale_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/retina_hdr">
+        <ListPreference
+            app:key="hdr_output"
+            app:title="@string/retina_hdr_output"
+            app:iconSpaceReserved="false"
+            app:defaultValue="auto"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_hdr_output_entries"
+            app:entryValues="@array/retina_hdr_output_values" />
+
+        <ListPreference
+            app:key="hdr_mapping"
+            app:title="@string/retina_hdr_algorithm"
+            app:iconSpaceReserved="false"
+            app:defaultValue="auto"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_hdr_algorithms"
+            app:entryValues="@array/retina_hdr_algorithm_values" />
+
+        <EditTextPreference
+            app:key="hdr_peak"
+            app:title="@string/retina_hdr_peak"
+            app:iconSpaceReserved="false"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true"
+            app:dialogMessage="@string/retina_hdr_peak_hint" />
+    </PreferenceCategory>
 
     <SwitchPreferenceCompat
-        android:defaultValue="false"
+        app:key="video_fastdecode"
+        app:title="@string/pref_video_fastdecode_title"
         app:iconSpaceReserved="false"
-        android:key="gpu_next"
-        android:summary="@string/pref_gpu_next_summary"
-        android:title="@string/pref_gpu_next_title" />
+        app:defaultValue="false"
+        app:summary="@string/pref_video_fastdecode_summary" />
+
+    <SwitchPreferenceCompat
+        app:key="new_intent_replace"
+        app:title="@string/pref_new_intent_replace_title"
+        app:iconSpaceReserved="false"
+        app:defaultValue="false"
+        app:summary="@string/pref_new_intent_replace_summary" />
+
+    <SwitchPreferenceCompat
+        app:key="gpu_next"
+        app:title="@string/pref_gpu_next_title"
+        app:iconSpaceReserved="false"
+        app:defaultValue="false"
+        app:summary="@string/pref_gpu_next_summary" />
 
     <is.xyz.mpv.preferences.ConfigEditDialogPreference
+        app:title="@string/pref_edit_mpv_conf"
         app:iconSpaceReserved="false"
         app:filename="mpv.conf"
-        android:title="@string/pref_edit_mpv_conf"
         app:dialogMessage="@string/pref_edit_mpv_conf_message" />
 
     <is.xyz.mpv.preferences.ConfigEditDialogPreference
+        app:title="@string/pref_edit_input_conf"
         app:iconSpaceReserved="false"
         app:filename="input.conf"
-        android:title="@string/pref_edit_input_conf"
         app:dialogMessage="@string/pref_edit_input_conf_message" />
-
 </PreferenceScreen>

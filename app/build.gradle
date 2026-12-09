@@ -3,16 +3,21 @@ apply plugin: 'com.android.application'
 ext.abiCodes = ["armeabi-v7a": 1, "arm64-v8a": 2, "x86":3, "x86_64":4]
 ext.universalBase = 8000
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+if (keystorePropertiesFile.exists())
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+
 android {
     namespace 'is.xyz.mpv'
     compileSdk = 36
 
     defaultConfig {
-        minSdkVersion 23
+        minSdkVersion 26
         targetSdk 36
 
-        versionCode 48
-        versionName "2026-09-17-release"
+        versionCode 1
+        versionName "1.0"
 
         vectorDrawables.useSupportLibrary = true
 
@@ -41,8 +46,21 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keystorePropertiesFile.exists())
+                signingConfig signingConfigs.release
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

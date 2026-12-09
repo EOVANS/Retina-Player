@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retina_home">ホーム</string>
+    <string name="retina_search">検索</string>
+    <string name="retina_library">ライブラリ</string>
+    <string name="retina_recent">最近視聴した動画</string>
+    <string name="retina_stream">ネットワークストリームを開く</string>
+    <string name="retina_search_videos">動画を検索</string>
+    <string name="retina_search_settings">設定を検索</string>
+    <string name="retina_no_settings">一致する設定がありません</string>
+    <string name="retina_clear">検索をクリア</string>
+    <string name="retina_back">戻る</string>
+    <string name="retina_all_videos">動画</string>
+    <string name="retina_folders">フォルダ</string>
+    <string name="retina_unknown_folder">その他の動画</string>
+    <string name="retina_browse_folders">フォルダから探す</string>
+    <string name="retina_results">検索結果</string>
+    <string name="retina_empty_history">再生した動画がここに表示されます。</string>
+    <string name="retina_empty_library">この端末に動画が見つかりませんでした。</string>
+    <string name="retina_empty_search">一致する動画がありません。</string>
+    <string name="retina_media_permission">ライブラリを表示するには、動画へのアクセスを許可してください。</string>
+    <string name="retina_media_allow">動画へのアクセスを許可</string>
+    <string name="retina_media_manage">動画へのアクセスを管理</string>
+    <string name="retina_loading">動画を読み込み中…</string>
+    <string name="retina_load_failed">動画を読み込めませんでした。</string>
+    <string name="retina_retry">再試行</string>
+    <string name="retina_sources">動画を開く</string>
+    <string name="retina_browse_files">ファイルを参照</string>
+    <string name="retina_open_document">ファイルを選択</string>
+    <string name="retina_open_folder">フォルダを選択</string>
+    <string name="retina_saved_folder">前回開いたフォルダ</string>
+    <string name="retina_folder_unavailable">このフォルダにアクセスできません。</string>
+    <string name="retina_picker_unavailable">この端末にはシステムのファイル選択機能がありません。</string>
+    <string name="retina_grid">グリッド表示</string>
+    <string name="retina_list">リスト表示</string>
+    <string name="retina_sort">動画を並べ替え</string>
+    <string name="retina_sort_recent">最近追加した順</string>
+    <string name="retina_sort_name">名前順</string>
+    <string name="retina_history_remove">視聴履歴から削除</string>
+    <string name="retina_video_actions">動画の操作</string>
+    <string name="retina_settings_playback">再生</string>
+    <string name="retina_settings_advanced">ツールと情報</string>
+    <string name="retina_network_hint">動画またはストリームの URL を入力してください。</string>
+    <string name="retina_lock_controls">再生コントロールをロック</string>
+    <string name="retina_unlock_controls">再生コントロールのロックを解除</string>
+    <string name="retina_picture_in_picture">ピクチャー イン ピクチャー</string>
+    <plurals name="retina_video_count">
+        <item quantity="other">動画 %d 件</item>
+    </plurals>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retina_developer_owner">主理人</string>
+    <string name="retina_developer_king">开发大王</string>
+    <string name="retina_developer_team">开发团队</string>
+    <string name="retina_developer_senior_dev">高级软件开发师</string>
+    <string name="retina_developer_architect">软件架构工程师</string>
+    <string name="retina_developer_senior_engineer">高级软件工程师</string>
+    <string name="retina_developer_assistant">开发助理</string>
+    <string name="retina_developer_marketing">软件营销执行官</string>
+    <string name="retina_developer_from">来自 %1$s</string>
+    <string name="retina_developer_rights">上述 AI 大模型名称及相关标识的权利归各自所属公司所有。</string>
+    <string name="retina_license_entry">开源许可</string>
+</resources>

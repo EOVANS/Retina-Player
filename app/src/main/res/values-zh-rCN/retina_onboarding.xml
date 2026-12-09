@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_start">开始使用</string>
+    <string name="onboarding_welcome_title">欢迎使用 Retina Player</string>
+    <string name="onboarding_welcome_body">一个干净、专注的视频播放器。没有信息流，没有广告，只把画面和声音交给你。</string>
+    <string name="onboarding_welcome_note">支持手机上常见的视频格式，并自动记住上次看到哪里。</string>
+    <string name="onboarding_picture_title">让画面更清晰</string>
+    <string name="onboarding_picture_body">超分辨率会用 AI 修补模糊的线条和细节，让老片、低清片在手机屏幕上更清楚。</string>
+    <string name="onboarding_picture_note">效果取决于片源和手机性能；不支持的设备会按原样播放，不影响观看。</string>
+    <string name="onboarding_motion_title">让动作更顺滑</string>
+    <string name="onboarding_motion_body">插帧会在相邻画面之间补出新的一帧，让镜头移动和打斗场面更流畅、减少拖影。</string>
+    <string name="onboarding_motion_note">该功能仍在开发中，完成后会出现在播放器的「增强」面板里。</string>
+</resources>

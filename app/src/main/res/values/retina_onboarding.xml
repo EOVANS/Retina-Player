@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_welcome_title">Welcome to Retina Player</string>
+    <string name="onboarding_welcome_body">A calm, focused video player. No feeds, no ads — just your videos, the way they were meant to look.</string>
+    <string name="onboarding_welcome_note">Works with most video formats stored on your phone and remembers where you stopped.</string>
+    <string name="onboarding_picture_title">Make the picture clearer</string>
+    <string name="onboarding_picture_body">Super resolution uses AI to rebuild soft lines and details, so older or low-resolution videos look sharper on a phone screen.</string>
+    <string name="onboarding_picture_note">Results depend on the video and the phone. Unsupported devices simply play the original.</string>
+    <string name="onboarding_motion_title">Make motion smoother</string>
+    <string name="onboarding_motion_body">Frame interpolation adds new frames between the ones you have, so camera pans and fast action feel more fluid.</string>
+    <string name="onboarding_motion_note">This feature is still in development and will appear in the player\'s Enhance panel when ready.</string>
+</resources>

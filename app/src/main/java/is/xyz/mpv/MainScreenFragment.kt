@@ -1,232 +1,293 @@
 package `is`.xyz.mpv
 
-import `is`.xyz.filepicker.DocumentPickerFragment
-import `is`.xyz.mpv.preferences.PreferenceActivity
-import `is`.xyz.mpv.databinding.FragmentMainScreenBinding
+import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.preference.PreferenceManager
-import android.util.Log
+import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
+import android.provider.Settings
+import android.view.LayoutInflater
 import android.view.View
-import androidx.activity.result.ActivityResultLauncher
+import android.view.ViewGroup
+import android.widget.PopupMenu
+import android.widget.Toast
+import androidx.activity.BackEventCompat
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.isVisible
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
+import `is`.xyz.filepicker.DocumentPickerFragment
+import `is`.xyz.mpv.preferences.PreferenceActivity
+import `is`.xyz.mpv.ui.LibraryAccess
+import `is`.xyz.mpv.ui.LibraryVideo
+import `is`.xyz.mpv.ui.RetinaHomeView
+import `is`.xyz.mpv.ui.VideoLibrary
+import `is`.xyz.mpv.ui.WatchHistory
+import java.util.concurrent.Executors
 
-class MainScreenFragment : Fragment(R.layout.fragment_main_screen) {
-    private lateinit var binding: FragmentMainScreenBinding
-
-    private lateinit var documentTreeOpener: ActivityResultLauncher<Uri?>
-    private lateinit var filePickerLauncher: ActivityResultLauncher<Intent>
-    private lateinit var playerLauncher: ActivityResultLauncher<Intent>
-
-    private var firstRun = false
-    private var returningFromPlayer = false
-
-    private var prev = ""
-    private var prevData: String? = null
+class MainScreenFragment : Fragment() {
+    private var screen: RetinaHomeView? = null
+    private var querySignal: CancellationSignal? = null
     private var lastPath = ""
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        firstRun = savedInstanceState == null
-
-        documentTreeOpener = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
-            it?.let { root ->
-                requireContext().contentResolver.takePersistableUriPermission(
-                    root, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                saveChoice("doc", root.toString())
-
-                val i = Intent(context, FilePickerActivity::class.java)
-                i.putExtra("skip", FilePickerActivity.DOC_PICKER)
-                i.putExtra("root", root.toString())
-                i.putExtra("allow_dir", true)
-                filePickerLauncher.launch(i)
-            }
+    private var library = emptyList<LibraryVideo>()
+    private var access = LibraryAccess.NONE
+    private var observingMedia = false
+    private val storage = Executors.newSingleThreadExecutor()
+    private val historyObserver = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> showHistory() }
+    private val mediaObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            if (isResumed) refreshLibrary()
         }
-        filePickerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (it.resultCode != Activity.RESULT_OK) {
-                return@registerForActivityResult
-            }
-            it.data?.getStringExtra("last_path")?.let { path ->
-                lastPath = path
-            }
-            it.data?.getStringExtra("path")?.let { path ->
-                playFile(path)
-                return@registerForActivityResult
-            }
-            it.data?.getStringArrayExtra("paths")?.let { paths ->
-                // need to convert to playlist at this point
-                if (paths.size == 1) {
-                    playFile(paths[0])
-                } else {
-                    val memoryUri = Utils.makeMemoryPlaylist(paths.asIterable())
-                    playFile(memoryUri)
-                }
-            }
+    }
+    private val documentTreeOpener = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { root ->
+        root ?: return@registerForActivityResult
+        persist(root)
+        preferences().edit().putString("MainScreenFragment_remember", "doc")
+            .putString("MainScreenFragment_remember_data", root.toString()).apply()
+        openFolder(root)
+    }
+    private val documentOpener = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@registerForActivityResult
+        persist(uri)
+        play(uri.toString())
+    }
+    private val filePickerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
+        val data = result.data ?: return@registerForActivityResult
+        data.getStringExtra("last_path")?.let { lastPath = it }
+        data.getStringExtra("path")?.let {
+            play(it)
+            return@registerForActivityResult
         }
-        playerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            // we don't care about the result but remember that we've been here
-            returningFromPlayer = true
-            Log.v(TAG, "returned from player ($it)")
-        }
+        val paths = data.getStringArrayExtra("paths").orEmpty()
+        if (paths.isNotEmpty()) play(if (paths.size == 1) paths[0] else Utils.makeMemoryPlaylist(paths.asIterable()))
+    }
+    private val mediaPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        refreshLibrary()
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        lastPath = savedInstanceState?.getString("last_path").orEmpty()
+        return RetinaHomeView(
+            requireContext(), savedInstanceState?.getBundle("retina_screen"),
+            play = { play(it.path) },
+            openSettings = { startActivity(Intent(requireContext(), PreferenceActivity::class.java)) },
+            openDebug = if (BuildConfig.DEBUG) ::showDebugMenu else null,
+            openStream = ::openStream,
+            openSources = ::openSources,
+            requestAccess = ::requestMediaAccess,
+            retry = ::refreshLibrary,
+            removeHistory = { WatchHistory.remove(requireContext(), it.path) }
+        ).also { screen = it }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        binding = FragmentMainScreenBinding.bind(view)
+        val page = screen ?: return
+        val callback = object : OnBackPressedCallback(page.handlesBack) {
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                page.previewBack(backEvent.progress, backEvent.swipeEdge == BackEventCompat.EDGE_RIGHT)
+            }
 
-        Utils.handleInsetsAsPadding(binding.root)
+            override fun handleOnBackCancelled() = page.resetBackPreview(true)
 
-        binding.docBtn.setOnClickListener {
-            try {
-                documentTreeOpener.launch(null)
-            } catch (e: ActivityNotFoundException) {
-                // Android TV doesn't come with a document picker and certain versions just throw
-                // instead of handling this gracefully
-                binding.docBtn.isEnabled = false
+            override fun handleOnBackPressed() {
+                page.resetBackPreview(false)
+                page.handleBack()
             }
         }
-        binding.urlBtn.setOnClickListener {
-            saveChoice("url")
-            val helper = Utils.OpenUrlDialog(requireContext())
-            with (helper) {
-                builder.setPositiveButton(R.string.dialog_ok) { _, _ ->
-                    playFile(helper.text)
-                }
-                builder.setNegativeButton(R.string.dialog_cancel) { dialog, _ -> dialog.cancel() }
-                create().show()
-            }
-        }
-        binding.filepickerBtn.setOnClickListener {
-            saveChoice("file")
-            val i = Intent(context, FilePickerActivity::class.java)
-            i.putExtra("skip", FilePickerActivity.FILE_PICKER)
-            i.putExtra("allow_dir", true)
-            if (lastPath != "")
-                i.putExtra("default_path", lastPath)
-            filePickerLauncher.launch(i)
-        }
-        binding.settingsBtn.setOnClickListener {
-            saveChoice("") // will reset
-            startActivity(Intent(context, PreferenceActivity::class.java))
-        }
-
-        if (BuildConfig.DEBUG) {
-            binding.settingsBtn.setOnLongClickListener { showDebugMenu(); true }
-        }
-
-        onConfigurationChanged(view.resources.configuration)
-    }
-
-    private fun showDebugMenu() {
-        assert(BuildConfig.DEBUG)
-        val context = requireContext()
-        with (AlertDialog.Builder(context)) {
-            setItems(DEBUG_ACTIVITIES) { dialog, idx ->
-                dialog.dismiss()
-                val intent = Intent(Intent.ACTION_MAIN)
-                intent.setClassName(context, "${context.packageName}.${DEBUG_ACTIVITIES[idx]}")
-                startActivity(intent)
-            }
-            create().show()
-        }
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        // phone screens are too small to show the action buttons alongside the logo
-        if (!Utils.isXLargeTablet(requireContext())) {
-            binding.logo.isVisible = newConfig.orientation != Configuration.ORIENTATION_LANDSCAPE
-        }
+        page.onBackAvailabilityChanged = { callback.isEnabled = it }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
+        WatchHistory.observe(requireContext(), historyObserver)
+        showHistory()
     }
 
     override fun onResume() {
         super.onResume()
-        if (firstRun) {
-            restoreChoice()
-        } else if (returningFromPlayer) {
-            restoreChoice(prev, prevData)
-        }
-        firstRun = false
-        returningFromPlayer = false
+        showHistory()
+        refreshLibrary()
     }
 
-    private fun saveChoice(type: String, data: String? = null) {
-        if (prev != type)
-            lastPath = ""
-        prev = type
-        prevData = data
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("last_path", lastPath)
+        screen?.let { view -> outState.putBundle("retina_screen", Bundle().also(view::captureState)) }
+    }
 
-        if (!binding.switch1.isChecked)
+    override fun onDestroyView() {
+        WatchHistory.stopObserving(requireContext(), historyObserver)
+        querySignal?.cancel()
+        querySignal = null
+        screen = null
+        super.onDestroyView()
+    }
+
+    override fun onStop() {
+        if (observingMedia) {
+            requireContext().contentResolver.unregisterContentObserver(mediaObserver)
+            observingMedia = false
+        }
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        storage.shutdownNow()
+        super.onDestroy()
+    }
+
+    private fun showHistory() {
+        val context = requireContext()
+        val rules = `is`.xyz.mpv.ui.VideoFileRules(context)
+        screen?.setHistory(WatchHistory.read(context).filter { rules.allows(it.title, it.path) })
+    }
+
+    private fun refreshLibrary() {
+        val target = screen ?: return
+        val app = requireContext().applicationContext
+        val currentAccess = libraryAccess(app)
+        querySignal?.cancel()
+        if (currentAccess != access || currentAccess == LibraryAccess.SELECTED) library = emptyList()
+        access = currentAccess
+        if (currentAccess == LibraryAccess.NONE) {
+            querySignal = null
+            target.setLibrary(currentAccess, emptyList(), loading = false, failed = false)
             return
-        binding.switch1.isChecked = false
-        with (PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()) {
-            putString("MainScreenFragment_remember", type)
-            if (data == null)
-                remove("MainScreenFragment_remember_data")
-            else
-                putString("MainScreenFragment_remember_data", data)
-            commit()
         }
-    }
-
-    private fun restoreChoice() {
-        with (PreferenceManager.getDefaultSharedPreferences(requireContext())) {
-            restoreChoice(
-                getString("MainScreenFragment_remember", "") ?: "",
-                getString("MainScreenFragment_remember_data", "")
-            )
-        }
-    }
-
-    private fun restoreChoice(type: String, data: String?) {
-        when (type) {
-            "doc" -> {
-                val uri = Uri.parse(data)
-                // check that we can still access the folder
-                if (!DocumentPickerFragment.isTreeUsable(requireContext(), uri))
-                    return
-
-                saveChoice(type, data)
-
-                val i = Intent(context, FilePickerActivity::class.java)
-                i.putExtra("skip", FilePickerActivity.DOC_PICKER)
-                i.putExtra("root", uri.toString())
-                i.putExtra("allow_dir", true)
-                if (lastPath != "")
-                    i.putExtra("default_path", lastPath)
-                filePickerLauncher.launch(i)
+        if (!observingMedia) {
+            try {
+                app.contentResolver.registerContentObserver(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, mediaObserver)
+                observingMedia = true
+            } catch (_: SecurityException) {
+                // Some providers allow reads without accepting content observers.
             }
-            "url" -> binding.urlBtn.callOnClick()
-            "file" -> binding.filepickerBtn.callOnClick()
+        }
+        val request = CancellationSignal()
+        querySignal = request
+        target.setLibrary(currentAccess, library, loading = true, failed = false)
+        storage.execute {
+            if (request.isCanceled) return@execute
+            val result = runCatching { VideoLibrary.read(app, request) }
+            if (request.isCanceled) return@execute
+            target.post {
+                if (querySignal !== request) return@post
+                library = result.getOrDefault(emptyList())
+                target.setLibrary(currentAccess, library, loading = false, failed = result.isFailure)
+            }
         }
     }
 
-    private fun playFile(filepath: String) {
-        val i: Intent
-        if (filepath.startsWith("content://")) {
-            i = Intent(Intent.ACTION_VIEW, Uri.parse(filepath))
+    private fun libraryAccess(context: Context): LibraryAccess = when {
+        Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager() -> LibraryAccess.ALL
+        ContextCompat.checkSelfPermission(context, videoPermission()) == PackageManager.PERMISSION_GRANTED ->
+            LibraryAccess.ALL
+        Build.VERSION.SDK_INT >= 34 && ContextCompat.checkSelfPermission(
+            context, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+        ) == PackageManager.PERMISSION_GRANTED -> LibraryAccess.SELECTED
+        else -> LibraryAccess.NONE
+    }
+
+    private fun videoPermission() = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO
+        else Manifest.permission.READ_EXTERNAL_STORAGE
+
+    private fun requestMediaAccess() {
+        val context = requireContext()
+        val permission = videoPermission()
+        val requestedBefore = preferences().getBoolean("retina_media_requested", false)
+        if (Build.VERSION.SDK_INT >= 30 && BuildConfig.FLAVOR == "allstorage") {
+            startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}")))
+        } else if (requestedBefore && libraryAccess(context) == LibraryAccess.NONE &&
+            !shouldShowRequestPermissionRationale(permission)) {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
         } else {
-            i = Intent()
-            // if we pass 'filepath' it will go directly to mpv without any processing
-            i.putExtra("filepath", filepath)
+            preferences().edit().putBoolean("retina_media_requested", true).apply()
+            val permissions = if (Build.VERSION.SDK_INT >= 34) {
+                arrayOf(permission, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+            } else arrayOf(permission)
+            mediaPermission.launch(permissions)
         }
-        i.setClass(requireContext(), MPVActivity::class.java)
-        playerLauncher.launch(i)
     }
 
-    companion object {
-        private const val TAG = "mpv"
-
-        // list of debug or testing activities that can be launched
-        private val DEBUG_ACTIVITIES = arrayOf(
-            "IntentTestActivity",
-            "CodecInfoActivity"
-        )
+    private fun openSources(anchor: View) {
+        val lastFolder = preferences().getString("MainScreenFragment_remember_data", null)
+        PopupMenu(requireContext(), anchor).apply {
+            val entries = listOf(R.string.retina_open_document, R.string.retina_browse_files, R.string.retina_open_folder)
+            for (entry in entries) menu.add(0, entry, 0, entry)
+            if (!lastFolder.isNullOrBlank()) menu.add(0, R.string.retina_saved_folder, 0, R.string.retina_saved_folder)
+            setOnMenuItemClickListener {
+                try {
+                    when (it.itemId) {
+                        R.string.retina_open_document -> documentOpener.launch(arrayOf("*/*"))
+                        R.string.retina_browse_files -> openPicker(FilePickerActivity.FILE_PICKER)
+                        R.string.retina_open_folder -> documentTreeOpener.launch(null)
+                        R.string.retina_saved_folder -> {
+                            val root = Uri.parse(lastFolder)
+                            if (DocumentPickerFragment.isTreeUsable(requireContext(), root)) openFolder(root)
+                            else toast(R.string.retina_folder_unavailable)
+                        }
+                    }
+                } catch (_: ActivityNotFoundException) {
+                    toast(R.string.retina_picker_unavailable)
+                }
+                true
+            }
+            show()
+        }
     }
+
+    private fun openFolder(root: Uri) = openPicker(FilePickerActivity.DOC_PICKER, root)
+
+    private fun openPicker(mode: Int, root: Uri? = null) {
+        val request = Intent(requireContext(), FilePickerActivity::class.java)
+            .putExtra("skip", mode).putExtra("allow_dir", true)
+        if (root != null) request.putExtra("root", root.toString())
+        else if (lastPath.startsWith('/')) request.putExtra("default_path", lastPath)
+        filePickerLauncher.launch(request)
+    }
+
+    private fun persist(uri: Uri) {
+        try {
+            requireContext().contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (_: SecurityException) {
+            // Some providers only grant access for the current activity.
+        }
+    }
+
+    private fun play(path: String) {
+        val request = if (path.startsWith("content://")) {
+            Intent(Intent.ACTION_VIEW, Uri.parse(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } else Intent().putExtra("filepath", path)
+        startActivity(request.setClass(requireContext(), MPVActivity::class.java))
+    }
+
+    private fun openStream() {
+        val helper = Utils.OpenUrlDialog(requireContext())
+        helper.builder.setTitle(R.string.retina_stream)
+            .setMessage(R.string.retina_network_hint)
+            .setPositiveButton(R.string.dialog_ok) { _, _ -> play(helper.text) }
+            .setNegativeButton(R.string.dialog_cancel, null)
+        helper.create().show()
+    }
+
+    private fun showDebugMenu() {
+        val context = requireContext()
+        val activities = arrayOf("IntentTestActivity", "CodecInfoActivity")
+        AlertDialog.Builder(context).setItems(activities) { _, index ->
+            startActivity(Intent(Intent.ACTION_MAIN).setClassName(context, "${context.packageName}.${activities[index]}"))
+        }.show()
+    }
+
+    private fun preferences() = PreferenceManager.getDefaultSharedPreferences(requireContext())
+
+    private fun toast(id: Int) = Toast.makeText(requireContext(), id, Toast.LENGTH_SHORT).show()
 }

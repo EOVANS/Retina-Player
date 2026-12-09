@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_appearance">外観</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_language_hint">アプリの表示言語を選択します。</string>
+    <string name="settings_language_system">システムに従う</string>
+    <string name="settings_theme_mode">テーマモード</string>
+    <string name="settings_theme_mode_hint">ライト、ダーク、システム設定から選択します。</string>
+    <string name="settings_theme_system">システムに従う</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_dark">ダーク</string>
+</resources>

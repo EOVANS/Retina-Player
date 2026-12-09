@@ -175,6 +175,10 @@ public class DocumentPickerFragment extends AbstractFilePickerFragment<Uri> {
         return getChildItems(contentResolver, mRoot, path);
     }
 
+    protected boolean showDirectoryContents(@NonNull List<Document> documents) {
+        return true;
+    }
+
     @NonNull
     @Override
     public Loader<List<Uri>> getLoader() {
@@ -186,6 +190,7 @@ public class DocumentPickerFragment extends AbstractFilePickerFragment<Uri> {
             public List<Uri> loadInBackground() {
                 final ContentResolver contentResolver = getContext().getContentResolver();
                 List<Document> files = getChildItems(contentResolver, root, currentPath);
+                if (!showDirectoryContents(files)) return new ArrayList<>();
 
                 // extract the URIs because we (can) only return those
                 ArrayList<Uri> ret = new ArrayList<>(files.size());

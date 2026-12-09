@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="retina_page">#10151E</color>
+    <color name="retina_surface">#1C2533</color>
+    <color name="retina_video_area">#172131</color>
+    <color name="retina_field">#273345</color>
+    <color name="retina_text">#F1F5FF</color>
+    <color name="retina_secondary">#B3C1D7</color>
+    <color name="retina_accent">#AAC4FF</color>
+    <color name="retina_accent_surface">#2B426C</color>
+    <color name="retina_on_accent">#12244B</color>
+    <color name="retina_outline">#3B4A60</color>
+    <color name="retina_glass">#F21C2533</color>
+    <color name="retina_feedback">#33AAC4FF</color>
+</resources>

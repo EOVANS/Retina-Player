@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="retina_resume_entries" translatable="false">
+        <item>@string/retina_resume_ask</item>
+        <item>@string/retina_resume_restart</item>
+        <item>@string/retina_resume_continue</item>
+    </string-array>
+    <string-array name="retina_resume_values" translatable="false">
+        <item>ask</item>
+        <item>restart</item>
+        <item>continue</item>
+    </string-array>
+    <string-array name="retina_orientation_entries" translatable="false">
+        <item>@string/retina_orientation_sensor</item>
+        <item>@string/retina_orientation_landscape</item>
+        <item>@string/retina_orientation_portrait</item>
+    </string-array>
+    <string-array name="retina_orientation_values" translatable="false">
+        <item>sensor</item>
+        <item>landscape</item>
+        <item>portrait</item>
+    </string-array>
+    <string-array name="retina_pip_entries" translatable="false">
+        <item>@string/retina_pip_auto</item>
+        <item>@string/retina_pip_disabled</item>
+    </string-array>
+    <string-array name="retina_pip_values" translatable="false">
+        <item>auto</item>
+        <item>off</item>
+    </string-array>
+    <string-array name="retina_style_entries" translatable="false">
+        <item>@string/retina_style_dynamic</item>
+        <item>@string/retina_style_custom</item>
+        <item>@string/retina_style_default</item>
+    </string-array>
+    <string-array name="retina_style_values" translatable="false">
+        <item>dynamic</item>
+        <item>custom</item>
+        <item>default</item>
+    </string-array>
+    <string-array name="retina_screenshot_formats" translatable="false">
+        <item>PNG</item>
+        <item>JPEG</item>
+    </string-array>
+    <string-array name="retina_screenshot_values" translatable="false">
+        <item>png</item>
+        <item>jpg</item>
+    </string-array>
+    <string-array name="retina_sr_entries" translatable="false">
+        <item>@string/retina_device_default</item>
+        <item>@string/enhancement_sr_off</item>
+        <item>@string/enhancement_sr_mode_a</item>
+        <item>@string/enhancement_sr_mode_b</item>
+        <item>@string/enhancement_sr_mode_c</item>
+    </string-array>
+    <string-array name="retina_sr_values" translatable="false">
+        <item>auto</item>
+        <item>off</item>
+        <item>anime_a</item>
+        <item>anime_b</item>
+        <item>anime_c</item>
+    </string-array>
+    <string-array name="retina_hdr_output_entries" translatable="false">
+        <item>@string/retina_hdr_auto</item>
+        <item>@string/retina_hdr_sdr</item>
+    </string-array>
+    <string-array name="retina_hdr_output_values" translatable="false">
+        <item>auto</item>
+        <item>srgb</item>
+    </string-array>
+    <string-array name="retina_hdr_algorithms" translatable="false">
+        <item>@string/retina_hdr_auto</item>
+        <item>BT.2390</item>
+        <item>Hable</item>
+        <item>Mobius</item>
+        <item>Reinhard</item>
+        <item>Clip</item>
+    </string-array>
+    <string-array name="retina_hdr_algorithm_values" translatable="false">
+        <item>auto</item>
+        <item>bt.2390</item>
+        <item>hable</item>
+        <item>mobius</item>
+        <item>reinhard</item>
+        <item>clip</item>
+    </string-array>
+    <string-array name="retina_md_colors" translatable="false">
+        <item>Indigo</item>
+        <item>Ocean</item>
+        <item>Teal</item>
+        <item>Violet</item>
+        <item>Rose</item>
+        <item>Amber</item>
+    </string-array>
+    <string-array name="retina_md_values" translatable="false">
+        <item>indigo</item>
+        <item>ocean</item>
+        <item>teal</item>
+        <item>violet</item>
+        <item>rose</item>
+        <item>amber</item>
+    </string-array>
+</resources>

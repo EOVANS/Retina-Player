@@ -1,17 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="FilePickerTheme" parent="Theme.AppCompat">
-        <item name="nnf_separator_color">@color/primary</item>
-
-        <!-- Set these to match your theme -->
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryDark">@color/primary_dark</item>
-        <item name="colorAccent">@color/accent</item>
-
-        <!-- Need to set this also to style create folder dialog -->
+    <style name="FilePickerTheme" parent="Theme.AppCompat.DayNight.DarkActionBar">
+        <item name="nnf_separator_color">@color/retina_outline</item>
+        <item name="android:windowBackground">@color/retina_page</item>
+        <item name="android:colorBackground">@color/retina_page</item>
+        <item name="colorPrimary">@color/retina_cover_bottom</item>
+        <item name="colorPrimaryDark">@color/retina_cover_bottom</item>
+        <item name="colorAccent">@color/retina_accent</item>
         <item name="alertDialogTheme">@style/FilePickerTheme.AlertDialog</item>
-        <item name="android:textColorPrimary">@android:color/background_light</item>
-        <item name="android:textColorLink">@android:color/background_light</item>
     </style>
 
     <style name="FilePickerThemeSpecial" parent="FilePickerTheme">
@@ -19,18 +15,44 @@
         <item name="android:windowTranslucentNavigation">true</item>
     </style>
 
-    <style name="FilePickerTheme.AlertDialog" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryDark">@color/primary_dark</item>
+    <style name="RetinaTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/retina_page</item>
+        <item name="android:colorBackground">@color/retina_page</item>
+        <item name="android:colorAccent">@color/retina_accent</item>
+        <item name="colorPrimary">@color/retina_accent</item>
+        <item name="colorOnPrimary">@color/retina_on_accent</item>
+        <item name="colorPrimaryContainer">@color/retina_accent_surface</item>
+        <item name="colorOnPrimaryContainer">@color/retina_text</item>
+        <item name="colorSurface">@color/retina_surface</item>
+        <item name="colorOnSurface">@color/retina_text</item>
+        <item name="colorOnSurfaceVariant">@color/retina_secondary</item>
+        <item name="colorOutline">@color/retina_outline</item>
+        <item name="alertDialogTheme">@style/AppTheme.Preference.AlertDialog</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
+    <style name="RetinaBottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/RetinaBottomSheetSurface</item>
+    </style>
+
+    <style name="RetinaBottomSheetSurface" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/retina_page</item>
+    </style>
+
+    <style name="FilePickerTheme.AlertDialog" parent="Theme.AppCompat.DayNight.Dialog.Alert">
+        <item name="colorAccent">@color/retina_accent</item>
     </style>
 
     <!-- theme for player UI -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light">
+    <style name="AppTheme" parent="RetinaPlayerTheme" />
+
+    <style name="RetinaPlayerTheme" parent="Theme.AppCompat.DayNight">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
+        <item name="colorAccent">@color/retina_accent</item>
+        <item name="android:colorAccent">@color/retina_accent</item>
         <item name="android:windowTranslucentNavigation">true</item>
         <item name="android:windowTranslucentStatus">true</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:windowBackground">#000000</item>
     </style>
 
@@ -38,6 +60,10 @@
     <style name="AppTheme.Preference" parent="Theme.Material3.DayNight">
         <item name="toolbarStyle">@style/AppTheme.Toolbar.Style</item>
         <item name="alertDialogTheme">@style/AppTheme.Preference.AlertDialog</item>
+        <item name="android:windowBackground">@color/retina_page</item>
+        <item name="colorSurface">@color/retina_surface</item>
+        <item name="colorOnSurface">@color/retina_text</item>
+        <item name="colorPrimary">@color/retina_accent</item>
     </style>
 
     <style name="AppTheme.Toolbar.Style" parent="Widget.Material3.Toolbar">

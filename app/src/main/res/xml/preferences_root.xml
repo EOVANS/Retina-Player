@@ -1,44 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory app:title="@string/retina_section_experience">
+        <Preference
+            app:title="@string/retina_general_settings"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$GeneralPreference"
+            app:icon="@drawable/round_settings_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/pref_header_general_summary" />
 
-    <Preference
-        app:fragment="is.xyz.mpv.preferences.PreferenceActivity$GeneralPreference"
-        app:icon="@drawable/round_palette_24"
-        app:summary="@string/pref_header_general_summary"
-        app:title="@string/pref_header_general" />
-    <Preference
-        app:fragment="is.xyz.mpv.preferences.PreferenceActivity$VideoPreference"
-        app:icon="@drawable/round_play_arrow_24"
-        app:summary="@string/pref_header_video_summary"
-        app:title="@string/pref_header_video" />
-    <Preference
-        app:fragment="is.xyz.mpv.preferences.PreferenceActivity$UIPreference"
-        app:icon="@drawable/round_video_settings_24"
-        app:summary="@string/pref_header_ui_summary"
-        app:title="@string/pref_header_ui" />
-    <Preference
-        app:fragment="is.xyz.mpv.preferences.PreferenceActivity$GesturePreference"
-        app:icon="@drawable/round_gesture_24"
-        app:summary="@string/pref_header_gestures_summary"
-        app:title="@string/pref_header_gestures" />
-    <Preference
-        app:fragment="is.xyz.mpv.preferences.PreferenceActivity$DeveloperPreference"
-        app:icon="@drawable/round_code_24"
-        app:summary="@string/pref_header_developer_summary"
-        app:title="@string/pref_header_developer" />
-    <Preference
-        app:fragment="is.xyz.mpv.preferences.PreferenceActivity$AdvancePreference"
-        app:icon="@drawable/round_settings_24"
-        app:summary="@string/pref_header_advanced_summary"
-        app:title="@string/pref_header_advanced" />
+        <Preference
+            app:title="@string/retina_user_interface"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$UIPreference"
+            app:icon="@drawable/round_palette_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/pref_header_ui_summary" />
 
-    <Preference
-        app:icon="@drawable/round_info_24"
-        app:summary="@string/pref_header_about_mpv_summary"
-        app:title="@string/pref_header_about_mpv">
-        <intent
-            android:targetClass="is.xyz.mpv.preferences.AboutActivity"
-            android:targetPackage="is.xyz.mpv" />
-    </Preference>
+        <Preference
+            app:title="@string/retina_touch_gestures"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$GesturePreference"
+            app:icon="@drawable/round_gesture_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/pref_header_gestures_summary" />
+    </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/retina_section_advanced">
+        <Preference
+            app:title="@string/retina_advanced_settings"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$AdvancePreference"
+            app:icon="@drawable/round_video_settings_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/pref_header_advanced_summary" />
+
+        <Preference
+            app:title="@string/retina_performance_platform"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$PerformancePreference"
+            app:icon="@drawable/round_info_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/retina_performance_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/retina_section_more">
+        <Preference
+            app:title="@string/retina_developer_options"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$DeveloperPreference"
+            app:icon="@drawable/round_code_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/pref_header_developer_summary" />
+
+        <Preference app:icon="@drawable/round_info_24"
+            app:layout="@layout/retina_preference_row"
+            app:fragment="is.xyz.mpv.ui.DeveloperPage"
+            app:summary="@string/retina_developer_team"
+            app:title="@string/retina_about" />
+        <Preference
+            app:title="@string/retina_license_entry"
+            app:icon="@drawable/round_code_24"
+            app:fragment="is.xyz.mpv.ui.LicensesPage"
+            app:layout="@layout/retina_preference_row" />
+    </PreferenceCategory>
 </PreferenceScreen>

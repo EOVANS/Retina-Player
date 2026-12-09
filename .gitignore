@@ -10,4 +10,8 @@ obj
 build/
 local.properties
 ndk.properties
+app/src/main/jniLibs/
+keystore/
+keystore.properties
+desktop.ini
 *~
