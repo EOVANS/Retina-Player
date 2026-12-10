@@ -37,7 +37,9 @@ class HeroPreference @JvmOverloads constructor(
     init {
         isSelectable = false
         layoutResource = R.layout.retina_hero_preference
-        context.obtainStyledAttributes(attrs, R.styleable.HeroPreference).use { a ->
+        // TypedArray 在 API 31+ 才实现 AutoCloseable，低版本不能用 use {} 自动回收
+        val a = context.obtainStyledAttributes(attrs, R.styleable.HeroPreference)
+        try {
             heroKind = when (a.getInt(R.styleable.HeroPreference_heroKind, 0)) {
                 1 -> HeroView.Kind.MOTION
                 2 -> HeroView.Kind.HDR
@@ -45,6 +47,8 @@ class HeroPreference @JvmOverloads constructor(
             }
             imageRes = a.getResourceId(R.styleable.HeroPreference_heroImage, 0)
             caption = a.getText(R.styleable.HeroPreference_heroCaption)
+        } finally {
+            a.recycle()
         }
     }
 
