@@ -50,7 +50,7 @@
         <item quantity="other">%d 个视频</item>
     </plurals>
     <string name="retina_video_delete">删除视频</string>
-    <string name="retina_video_delete_message">永久删除「%1$s」？</string>
+    <string name="retina_video_delete_message">永久删除“%1$s”？</string>
     <string name="retina_video_rename">重命名</string>
     <string name="retina_video_name">视频名称</string>
     <string name="retina_video_invalid_name">请输入有效的文件名。</string>

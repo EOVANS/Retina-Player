@@ -59,7 +59,7 @@
     <string name="retina_gpu_interpolation">减少画面抖动（GPU 插帧）</string>
     <string name="retina_interp_target">目标帧率</string>
     <string name="retina_interp_target_auto">自动（按片源选择）</string>
-    <string name="retina_interp_target_warning">实际帧率受屏幕刷新率限制，高于屏幕刷新率时会按屏幕上限生效。视频原生帧数过低、目标帧数过高时，插帧需要生成更多中间帧，画面可能出现拖影、抖动或卡顿。</string>
+    <string name="retina_interp_target_warning">实际帧率受屏幕刷新率限制，高于屏幕刷新率时会按屏幕上限生效。视频原生帧率过低、目标帧率过高时，插帧需要生成更多中间帧，画面可能出现拖影、抖动或卡顿。</string>
     <string name="retina_preset_on">开启</string>
     <string name="retina_device_default">按设备等级自动选择</string>
     <string name="retina_hdr">HDR 视频映射</string>
@@ -81,7 +81,7 @@
     <string name="retina_hero_motion_before">原始帧率</string>
     <string name="retina_hero_motion_after">插帧后</string>
     <string name="retina_sr_hero_caption">左侧为未增强效果，右侧为增强效果（示意图）。调整下方强度，左侧清晰度会随之变化。</string>
-    <string name="retina_interp_hero_caption">帧数越高，运动越连贯。插帧会增加 GPU 负载与耗电。</string>
+    <string name="retina_interp_hero_caption">帧率越高，运动越连贯。插帧会增加 GPU 负载与耗电。</string>
     <string name="retina_hdr_hero_caption">在支持 HDR 的屏幕上，高光会更亮、色彩更通透；若与普通照片无差别，说明当前设备或窗口未启用 HDR。</string>
     <string name="retina_sr_note">超分效果取决于设备性能与片源质量；开启后会增加 GPU 负载，部分高分辨率或高码率视频可能出现卡顿、掉帧。</string>
     <string name="retina_interp_note">部分视频的帧率并非始终稳定，插帧后可能加重卡顿或产生拖影；如出现异常，请降低目标帧率或关闭插帧。</string>

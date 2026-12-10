@@ -14,6 +14,7 @@
         android:id="@+id/hero_caption"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:lineSpacingExtra="2dp"
         android:paddingStart="4dp"
         android:paddingTop="8dp"
         android:paddingEnd="4dp"

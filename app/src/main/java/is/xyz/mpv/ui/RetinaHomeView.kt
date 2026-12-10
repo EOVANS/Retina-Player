@@ -467,8 +467,12 @@ internal class RetinaHomeView(
             if (home) R.drawable.ic_retina_clock else R.drawable.ic_retina_video, R.color.retina_accent
         ).apply { background = context.rounded(R.color.retina_accent_surface, 16) },
             LinearLayout.LayoutParams(context.dp(52), context.dp(52)))
-        empty.addView(context.label(context.getText(title), 16).apply { gravity = Gravity.CENTER },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = context.dp(12) })
+        empty.addView(context.label(context.getText(title), 16).apply {
+            gravity = Gravity.CENTER
+            // 中文句末标点占满字宽、字形偏左，居中时重心会左移，向右补半个字宽
+            if (context.resources.configuration.locales[0].language == "zh")
+                setPaddingRelative(context.dp(8), 0, 0, 0)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = context.dp(12) })
         val cta = when {
             home -> context.pill(R.string.retina_sources, true) {}.apply { setOnClickListener { openSources(it) } }
             loading -> null

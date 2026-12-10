@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.InputType
+import android.text.Layout
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -45,7 +46,13 @@ internal fun Context.label(text: CharSequence, size: Int, medium: Boolean = fals
         textSize = size.toFloat()
         setTextColor(context.uiColor(R.color.retina_text))
         if (medium) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        applyCjkLineBreaking()
     }
+
+// 中文排版：高质量断行，句末标点尽量不落到行首，词语不会被拆到两行
+private fun TextView.applyCjkLineBreaking() {
+    breakStrategy = Layout.BREAK_STRATEGY_HIGH_QUALITY
+}
 
 internal fun Context.heading(text: CharSequence, size: Int) = label(text, size, true).apply {
     ViewCompat.setAccessibilityHeading(this, true)
