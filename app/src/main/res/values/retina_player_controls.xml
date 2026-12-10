@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="retina_screen_size">Screen size</string>
+    <string name="retina_size_fit">Fit</string>
+    <string name="retina_size_fill">Fill</string>
+    <string name="retina_size_original">Original</string>
+    <string name="retina_size_stretch">Stretch</string>
+    <string name="retina_size_widescreen">16:9</string>
+    <string name="retina_screen_size_description">Screen size: %1$s</string>
+    <string name="retina_decoder">Decoder</string>
+    <string name="retina_playback_progress">Playback progress</string>
+    <string name="retina_player_tools">Playback tools</string>
+    <string name="retina_boost_speed">2× speed</string>
+    <string name="retina_speed_slower">Decrease speed</string>
+    <string name="retina_speed_faster">Increase speed</string>
+    <string name="retina_speed_edit">Custom playback speed</string>
+    <string name="retina_speed_invalid">Enter a speed from 0.2× to 6×.</string>
+    <string name="retina_previous_chapter">Previous chapter</string>
+    <string name="retina_next_chapter">Next chapter</string>
+    <string name="retina_previous_subtitle">Previous subtitle</string>
+    <string name="retina_next_subtitle">Next subtitle</string>
+    <string name="retina_stats_page">Stats page %1$d</string>
+    <string name="retina_playlist_shuffle">Shuffle</string>
+    <string name="retina_playlist_repeat">Repeat</string>
+</resources>

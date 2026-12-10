@@ -1,11 +1,13 @@
 package `is`.xyz.mpv
 
 import `is`.xyz.mpv.databinding.DialogTrackBinding
+import `is`.xyz.mpv.ui.feedback
+import `is`.xyz.mpv.ui.uiColor
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckedTextView
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 
@@ -39,7 +41,6 @@ internal class SubTrackDialog(private val player: MPVView) {
         binding.list.adapter = CustomAdapter(this)
         refresh()
 
-        Utils.handleInsetsAsPadding(binding.root)
         return binding.root
     }
 
@@ -48,10 +49,11 @@ internal class SubTrackDialog(private val player: MPVView) {
         selectedMpvId = player.sid
         selectedMpvId2 = player.secondarySid
 
-        // this is what you get for not using a proper tab view...
-        val darkenDrawable = ContextCompat.getDrawable(binding.root.context, R.drawable.alpha_darken)
-        binding.primaryBtn.background = if (secondary) null else darkenDrawable
-        binding.secondaryBtn.background = if (secondary) darkenDrawable else null
+        val context = binding.root.context
+        binding.primaryBtn.isSelected = !secondary
+        binding.secondaryBtn.isSelected = secondary
+        binding.primaryBtn.background = context.feedback(if (secondary) R.color.retina_field else R.color.retina_accent_surface, 100)
+        binding.secondaryBtn.background = context.feedback(if (secondary) R.color.retina_accent_surface else R.color.retina_field, 100)
 
         // show primary/secondary toggle if applicable
         if (secondary || selectedMpvId2 != -1 || tracks.size > 2) {
@@ -73,7 +75,7 @@ internal class SubTrackDialog(private val player: MPVView) {
     }
 
     private fun clickItem(position: Int) {
-        val item = tracks[position]
+        val item = tracks.getOrNull(position) ?: return
         listener?.invoke(item, secondary)
     }
 
@@ -96,6 +98,12 @@ internal class SubTrackDialog(private val player: MPVView) {
                     text = track.name
                     isChecked = checked
                     isEnabled = !disabled
+                    setCheckMarkDrawable(if (checked) R.drawable.ic_retina_check else 0)
+                    checkMarkTintList = ColorStateList.valueOf(context.uiColor(R.color.retina_accent))
+                    setTextColor(context.uiColor(if (disabled) R.color.retina_secondary else R.color.retina_text))
+                    background = context.feedback(
+                        if (checked) R.color.retina_accent_surface else android.R.color.transparent, 14
+                    )
                 }
             }
         }

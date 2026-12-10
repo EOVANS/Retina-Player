@@ -2,9 +2,8 @@ package `is`.xyz.mpv.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.drawable.Drawable
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.TransitionDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
@@ -14,7 +13,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import androidx.appcompat.content.res.AppCompatResources
 import `is`.xyz.mpv.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -32,7 +30,7 @@ internal class RetinaTabBar(
 ) : FrameLayout(context) {
     private val tabs = arrayOf(RetinaTab.HOME, RetinaTab.LIBRARY)
     private val track = Track(context)
-    private val thumb = View(context).apply { background = context.rounded(R.color.retina_tab_active_surface, 100) }
+    private val thumb = View(context).apply { background = context.rounded(R.color.retina_accent_surface, 100) }
     private val buttons = tabs.map(::TabButton)
     private val search = TabButton(RetinaTab.SEARCH)
     private var selected = RetinaTab.HOME
@@ -60,7 +58,7 @@ internal class RetinaTabBar(
         buttons.zip(tabs).forEach { (button, page) -> button.showSelection(page == tab, animate) }
         search.showSelection(tab == RetinaTab.SEARCH, animate)
         search.background = if (tab == RetinaTab.SEARCH) {
-            context.feedback(R.color.retina_tab_active_surface, 100)
+            context.feedback(R.color.retina_accent_surface, 100)
         } else glass()
         if (leavingSearch) {
             updateThumb(false)
@@ -77,7 +75,7 @@ internal class RetinaTabBar(
     }
 
     private fun glass(): GradientDrawable =
-        context.rounded(R.color.retina_tab_track, 100)
+        context.rounded(R.color.retina_surface, 100, R.color.retina_outline)
 
     private inner class TabButton(private val tab: RetinaTab) : FrameLayout(this@RetinaTabBar.context) {
         private val glyph = context.icon(tab.icon)
@@ -111,16 +109,11 @@ internal class RetinaTabBar(
 
         fun showSelection(active: Boolean, animate: Boolean) {
             if (animate && isSelected == active) return
-            val old = iconFor(isSelected)
-            val new = iconFor(active)
             isSelected = active
-            caption.setTextColor(context.uiColor(R.color.retina_tab_active_icon))
-            glyph.imageTintList = null
-            if (animate && old != null && new != null) {
-                val crossfade = TransitionDrawable(arrayOf(old, new)).apply { isCrossFadeEnabled = true }
-                glyph.setImageDrawable(crossfade)
-                crossfade.startTransition(160)
-            } else glyph.setImageDrawable(new)
+            val tint = context.uiColor(if (active) R.color.retina_text else R.color.retina_secondary)
+            glyph.setImageResource(if (active) tab.activeIcon else tab.icon)
+            glyph.imageTintList = ColorStateList.valueOf(tint)
+            caption.setTextColor(tint)
 
             val lift = context.dp(if (active) -8 else 0).toFloat()
             val labelOffset = context.dp(if (active) 13 else 17).toFloat()
@@ -138,10 +131,6 @@ internal class RetinaTabBar(
             }
         }
 
-        private fun iconFor(active: Boolean): Drawable? =
-            AppCompatResources.getDrawable(context, if (active) tab.activeIcon else tab.icon)?.mutate()?.apply {
-                setTint(context.uiColor(if (active) R.color.retina_tab_active_icon else R.color.retina_tab_inactive))
-            }
     }
 
     private fun updateThumb(animate: Boolean) {

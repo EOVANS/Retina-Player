@@ -16,58 +16,6 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/enhancement_section_profile"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
-
-        <RadioGroup
-            android:id="@+id/profileGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/retina_group_background"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="3dp"
-            android:orientation="vertical">
-
-            <RadioButton
-                android:id="@+id/profileOff"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="40dp"
-                android:text="@string/enhancement_profile_off" />
-
-            <RadioButton
-                android:id="@+id/profileQuality"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="40dp"
-                android:text="@string/enhancement_profile_quality" />
-
-            <RadioButton
-                android:id="@+id/profileSmooth"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="40dp"
-                android:text="@string/enhancement_profile_smooth" />
-
-            <RadioButton
-                android:id="@+id/profileBalanced"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="40dp"
-                android:text="@string/enhancement_profile_balanced" />
-        </RadioGroup>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="12dp"
-            android:background="?android:attr/listDivider" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:text="@string/enhancement_section_superres"
             android:textAppearance="?android:attr/textAppearanceMedium" />
 

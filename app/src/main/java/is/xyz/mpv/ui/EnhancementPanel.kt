@@ -3,7 +3,6 @@ package `is`.xyz.mpv.ui
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.enhancement.CapabilityReport
 import `is`.xyz.mpv.enhancement.EnhancementManager
-import `is`.xyz.mpv.enhancement.EnhancementProfile
 import `is`.xyz.mpv.enhancement.EnhancementState
 import `is`.xyz.mpv.enhancement.InterpMode
 import `is`.xyz.mpv.enhancement.Limitation
@@ -14,7 +13,6 @@ import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
-import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -25,7 +23,7 @@ import android.widget.TextView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
-/** Bottom sheet for enhancement profiles and per-feature details. */
+/** Bottom sheet for independently combining super resolution and interpolation. */
 class EnhancementPanel(
     private val activity: Activity,
     private val manager: EnhancementManager,
@@ -34,27 +32,13 @@ class EnhancementPanel(
     private var updating = false
 
     fun show() {
-        val themed = ContextThemeWrapper(activity, R.style.RetinaTheme)
-        val dialog = BottomSheetDialog(themed, R.style.RetinaBottomSheet)
+        val dialog = BottomSheetDialog(activity, R.style.RetinaBottomSheet)
         val view = LayoutInflater.from(dialog.context).inflate(R.layout.dialog_enhancement, null)
-        val profileGroup = view.findViewById<RadioGroup>(R.id.profileGroup)
         val superResGroup = view.findViewById<RadioGroup>(R.id.superResGroup)
         val interpGroup = view.findViewById<RadioGroup>(R.id.interpGroup)
 
         val state = manager.state() ?: manager.probe()
         bind(view, state)
-
-        profileGroup.setOnCheckedChangeListener { _, checkedId ->
-            if (updating) return@setOnCheckedChangeListener
-            val profile = when (checkedId) {
-                R.id.profileQuality -> EnhancementProfile.QUALITY
-                R.id.profileSmooth -> EnhancementProfile.SMOOTH
-                R.id.profileBalanced -> EnhancementProfile.BALANCED
-                else -> EnhancementProfile.OFF
-            }
-            manager.setProfile(profile)
-            refresh(view)
-        }
 
         superResGroup.setOnCheckedChangeListener { _, checkedId ->
             if (updating) return@setOnCheckedChangeListener
@@ -66,6 +50,12 @@ class EnhancementPanel(
                 else -> SuperResMode.OFF
             }
             manager.setSuperRes(mode)
+            refresh(view)
+        }
+
+        interpGroup.setOnCheckedChangeListener { _, checkedId ->
+            if (updating) return@setOnCheckedChangeListener
+            manager.setInterpolation(checkedId == R.id.interpAuto)
             refresh(view)
         }
 
@@ -108,38 +98,22 @@ class EnhancementPanel(
         option(root, R.id.interpOff, R.string.enhancement_interp_off, R.string.enhancement_interp_off_note)
         option(root, R.id.interpAuto, R.string.enhancement_interp_auto, R.string.enhancement_interp_auto_note)
 
-        val profileGroup = root.findViewById<RadioGroup>(R.id.profileGroup)
-        profileGroup.check(when (state.profile) {
-            EnhancementProfile.QUALITY -> R.id.profileQuality
-            EnhancementProfile.SMOOTH -> R.id.profileSmooth
-            EnhancementProfile.BALANCED -> R.id.profileBalanced
-            EnhancementProfile.OFF -> R.id.profileOff
-        })
-
         val superResGroup = root.findViewById<RadioGroup>(R.id.superResGroup)
-        val effectiveSelection = when (state.profile) {
-            EnhancementProfile.OFF, EnhancementProfile.SMOOTH -> SuperResMode.OFF
-            EnhancementProfile.BALANCED -> SuperResMode.ANIME4K_A
-            EnhancementProfile.QUALITY -> state.requestedSuperRes
-        }
-        superResGroup.check(when (effectiveSelection) {
+        superResGroup.check(when (state.effectiveSuperRes) {
             SuperResMode.ANIME4K_A -> R.id.srAnimeA
             SuperResMode.ANIME4K_B -> R.id.srAnimeB
             SuperResMode.ANIME4K_C -> R.id.srAnimeC
             SuperResMode.GSR -> R.id.srGsr
             SuperResMode.OFF -> R.id.srOff
         })
-        setGroupEnabled(superResGroup, state.profile == EnhancementProfile.QUALITY)
-        root.findViewById<RadioButton>(R.id.srGsr).isEnabled =
-            state.profile == EnhancementProfile.QUALITY && caps.gsrAvailable
+        setGroupEnabled(superResGroup, caps.superResAvailable)
+        root.findViewById<RadioButton>(R.id.srGsr).isEnabled = caps.gsrAvailable
 
         val interpGroup = root.findViewById<RadioGroup>(R.id.interpGroup)
         interpGroup.check(
-            if (state.profile == EnhancementProfile.SMOOTH || state.profile == EnhancementProfile.BALANCED)
-                R.id.interpAuto
-            else R.id.interpOff
+            if (state.effectiveInterpolation == InterpMode.AUTO) R.id.interpAuto else R.id.interpOff
         )
-        setGroupEnabled(interpGroup, false)
+        setGroupEnabled(interpGroup, caps.interpolationAvailable)
 
         val srReason = root.findViewById<TextView>(R.id.superResReason)
         val interpReason = root.findViewById<TextView>(R.id.interpReason)
@@ -149,10 +123,10 @@ class EnhancementPanel(
 
         val summary = root.findViewById<TextView>(R.id.summaryText)
         summary.text = when {
-            state.profile == EnhancementProfile.OFF ->
-                activity.getString(R.string.enhancement_summary_none)
             !caps.superResAvailable && !caps.interpolationAvailable ->
                 activity.getString(R.string.enhancement_summary_all_unavailable)
+            state.effectiveSuperRes == SuperResMode.OFF && state.effectiveInterpolation == InterpMode.OFF ->
+                activity.getString(R.string.enhancement_summary_none)
             else -> activity.getString(
                 R.string.enhancement_summary,
                 activity.getString(superResLabel(state.effectiveSuperRes)),

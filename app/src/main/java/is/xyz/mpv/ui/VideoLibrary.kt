@@ -1,16 +1,19 @@
 package `is`.xyz.mpv.ui
 
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.os.CancellationSignal
 import android.provider.MediaStore
+import android.provider.MediaStore.MediaColumns
 import android.provider.OpenableColumns
 import `is`.xyz.mpv.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.nio.file.Files
 import java.util.concurrent.Executors
 
 internal data class LibraryVideo(
@@ -23,6 +26,34 @@ internal data class LibraryVideo(
 )
 
 internal object VideoLibrary {
+    fun rename(context: Context, uri: Uri, name: String): Boolean {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply { put(MediaColumns.DISPLAY_NAME, name) }
+        if (Build.VERSION.SDK_INT >= 29) return resolver.update(uri, values, null, null) > 0
+
+        @Suppress("DEPRECATION")
+        val path = resolver.query(uri, arrayOf(MediaColumns.DATA), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        } ?: return false
+        val original = File(path)
+        val renamed = File(original.parentFile ?: return false, name)
+        Files.move(original.toPath(), renamed.toPath())
+        var updated = false
+        try {
+            @Suppress("DEPRECATION")
+            values.put(MediaColumns.DATA, renamed.path)
+            updated = resolver.update(uri, values, null, null) > 0
+            return updated
+        } finally {
+            if (!updated) Files.move(renamed.toPath(), original.toPath())
+        }
+    }
+
+    fun displayName(context: Context, uri: Uri): String? = runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+    }.getOrNull()
+
     fun read(context: Context, signal: CancellationSignal): List<LibraryVideo> {
         val collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
         val rules = VideoFileRules(context)
@@ -90,7 +121,7 @@ internal object WatchHistory {
         }
         writer.execute {
             val title = when (uri.scheme) {
-                "content" -> displayName(app, uri)
+                "content" -> VideoLibrary.displayName(app, uri)
                 null, "file" -> File(source).name
                 else -> uri.lastPathSegment?.takeIf(String::isNotBlank) ?: uri.host
             } ?: return@execute
@@ -98,14 +129,17 @@ internal object WatchHistory {
         }
     }
 
-    private fun displayName(context: Context, uri: Uri): String? = runCatching {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { if (it.moveToFirst()) it.getString(0) else null }
-    }.getOrNull()
-
     @Synchronized
     fun remove(context: Context, path: String) {
         write(context, read(context).filterNot { it.path == path })
+    }
+
+    @Synchronized
+    fun rename(context: Context, path: String, name: String) {
+        val videos = read(context)
+        if (videos.any { it.path == path && it.title != name }) {
+            write(context, videos.map { if (it.path == path) it.copy(title = name) else it })
+        }
     }
 
     @Synchronized

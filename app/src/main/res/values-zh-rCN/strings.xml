@@ -4,11 +4,6 @@
 <resources>
     <!-- Quality enhancement -->
     <string name="enhancement_title">画质增强</string>
-    <string name="enhancement_section_profile">档位</string>
-    <string name="enhancement_profile_off">关闭增强</string>
-    <string name="enhancement_profile_quality">画质优先</string>
-    <string name="enhancement_profile_smooth">流畅优先</string>
-    <string name="enhancement_profile_balanced">均衡</string>
     <string name="enhancement_section_superres">让画面更清晰</string>
     <string name="enhancement_section_superres_hint">用 AI 修补模糊的线条和细节；档位越高越清晰，也更耗电。</string>
     <string name="enhancement_sr_off">关闭</string>
@@ -25,8 +20,8 @@
     <string name="enhancement_section_interp_hint">在相邻画面之间补出新的一帧，让镜头移动和打斗更顺滑。</string>
     <string name="enhancement_interp_off">关闭</string>
     <string name="enhancement_interp_off_note">按原片帧率播放</string>
-    <string name="enhancement_interp_auto">自动（推荐）</string>
-    <string name="enhancement_interp_auto_note">ANVIL 芯片补帧（MEMC）· 尚未集成</string>
+    <string name="enhancement_interp_auto">GPU 插帧</string>
+    <string name="enhancement_interp_auto_note">GPU 时序插帧 · 可与超分同时开启</string>
 
     <string name="enhancement_reason_no_video">这个文件没有画面</string>
     <string name="enhancement_reason_gles_old">这台手机的图形性能不支持（需要 OpenGL ES 3.0）</string>
@@ -40,11 +35,11 @@
     <string name="enhancement_reason_available">这台手机和当前视频可以使用</string>
 
     <string name="enhancement_summary_none">未开启画质增强</string>
-    <string name="enhancement_summary">清晰度：%1$s · 流畅度：%2$s</string>
+    <string name="enhancement_summary">超分：%1$s · 插帧：%2$s</string>
     <string name="enhancement_summary_all_unavailable">这台手机或当前视频不支持增强，正常播放不受影响。</string>
     <string name="enhancement_shader_failed">这台手机不支持该清晰度模式，已自动关闭超分。</string>
     <string name="enhancement_interp_value_off">关闭</string>
-    <string name="enhancement_interp_value_auto">自动</string>
+    <string name="enhancement_interp_value_auto">开启</string>
     <string name="enhancement_sr_value_off">关闭</string>
     <string name="enhancement_sr_value_a">动画 A</string>
     <string name="enhancement_sr_value_b">动画 B</string>
@@ -187,7 +182,7 @@
     <string name="pref_video_debanding_summary">选择一项视频去色带模式</string>
 
     <string name="pref_video_interpolation_title">视频插值</string>
-    <string name="pref_video_interpolation_message">减少由视频帧率与显示刷新率不匹配引起的抖动。</string>
+    <string name="pref_video_interpolation_message">减少由视频帧率与显示刷新率不匹配引起的抖动。目标帧率受屏幕刷新率限制；片源帧率过低、目标过高时，画面可能出现拖影、抖动或卡顿。</string>
 
     <string name="pref_video_tscale_title">时序插值过滤器</string>
     <string name="pref_video_tscale_summary">选择用于时间轴（帧）插值的过滤器</string>
@@ -209,8 +204,8 @@
 
     <string name="pref_header_advanced">高级</string>
 
-    <string name="pref_gpu_next_title">使用 gpu-next</string>
-    <string name="pref_gpu_next_summary">使用新的视频渲染后端，基于 libplacebo。</string>
+    <string name="pref_gpu_next_title">使用GPU Next 渲染</string>
+    <string name="pref_gpu_next_summary">使用更现代的渲染技术，提升色彩管理、HDR tone mapping、Shader 等能力。部分机型/驱动上兼容性或性能不同，若遇到 HDR 或着色器异常请关闭。</string>
     <string name="pref_version_info">版本信息</string>
 
     <string name="pref_edit_mpv_conf">编辑 mpv.conf</string>

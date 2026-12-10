@@ -10,6 +10,7 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroup
 import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.mpv.R
+import `is`.xyz.mpv.preferences.HeroPreference
 
 /** Draws a single rounded surface behind the visible rows of each preference category. */
 internal class SettingsCards(
@@ -51,6 +52,10 @@ internal class SettingsCards(
         val position = parent.getChildAdapterPosition(view)
         val visibleRows = visibleRows()
         val preference = visibleRows.getOrNull(position) ?: return
+        if (preference is HeroPreference) {
+            outRect.set(0, 0, 0, 0)
+            return
+        }
         val inset = if (preference is AppearancePreference || preference is PreferenceCategory) nestedInset else 0
         val last = group(preference) != group(visibleRows.getOrNull(position + 1))
         outRect.set(inset, 0, inset, if (last) endPadding + spacing else 0)
@@ -61,7 +66,9 @@ internal class SettingsCards(
         for (index in 0 until parent.childCount) {
             val child = parent.getChildAt(index)
             val position = parent.getChildAdapterPosition(child)
-            val currentGroup = group(visibleRows.getOrNull(position)) ?: continue
+            val preference = visibleRows.getOrNull(position)
+            if (preference is HeroPreference) continue
+            val currentGroup = group(preference) ?: continue
             val first = currentGroup != group(visibleRows.getOrNull(position - 1))
             val last = currentGroup != group(visibleRows.getOrNull(position + 1))
             val ends = (if (first) FIRST else 0) or (if (last) LAST else 0)

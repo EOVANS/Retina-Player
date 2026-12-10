@@ -37,6 +37,8 @@
     <string name="retina_sort_recent">最近新增</string>
     <string name="retina_sort_name">名稱</string>
     <string name="retina_history_remove">從最近觀看中移除</string>
+    <string name="retina_menu_selected">已選取</string>
+    <string name="retina_video_unavailable">無法開啟此檔案。檔案可能已移動或刪除，或存取權限已變更。</string>
     <string name="retina_video_actions">影片操作</string>
     <string name="retina_settings_playback">播放體驗</string>
     <string name="retina_settings_advanced">工具與資訊</string>
@@ -47,4 +49,17 @@
     <plurals name="retina_video_count">
         <item quantity="other">%d 部影片</item>
     </plurals>
+    <string name="retina_video_delete">刪除影片</string>
+    <string name="retina_video_delete_message">永久刪除「%1$s」？</string>
+    <string name="retina_video_rename">重新命名</string>
+    <string name="retina_video_name">影片名稱</string>
+    <string name="retina_video_invalid_name">請輸入有效的檔案名稱。</string>
+    <string name="retina_video_change_failed">無法修改這部影片。請確認檔案存在且可以修改。</string>
+    <string name="retina_video_share">分享</string>
+    <string name="retina_video_details">查看影片詳細資料</string>
+    <string name="retina_video_duration">長度：%1$s</string>
+    <string name="retina_video_resolution">解析度：%1$d × %2$d</string>
+    <string name="retina_video_size">大小：%1$s</string>
+    <string name="retina_video_type">類型：%1$s</string>
+    <string name="retina_video_folder">資料夾：%1$s</string>
 </resources>

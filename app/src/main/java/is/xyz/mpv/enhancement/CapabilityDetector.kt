@@ -35,7 +35,10 @@ object CapabilityDetector {
             width = height
             height = tmp
         }
-        return SourceInfo(codec, width, height)
+        val fps = MPVLib.getPropertyDouble("container-fps")
+            ?: MPVLib.getPropertyDouble("estimated-vf-fps")
+            ?: 0.0
+        return SourceInfo(codec, width, height, fps)
     }
 
     fun report(context: Context): CapabilityReport {
@@ -52,13 +55,11 @@ object CapabilityDetector {
         // Snapdragon GSR is only wired up for Adreno GPUs and is not integrated in V1 yet.
         val gsrLimitation = Limitation.GSR_NOT_INTEGRATED
 
-        // NPU interpolation (ANVIL): runtime -> SoC -> source -> resolution.
+        // Generic GPU interpolation (mpv temporal frame mixing). Unlike the ANVIL NPU
+        // path it has no SoC/codec restrictions, only a video track and GLES 3.0+.
         val interpolationLimitation = when {
-            !AnvilBridge.FEATURE_IMPLEMENTED -> Limitation.INTERP_MODULE_NOT_INTEGRATED
-            !AnvilBridge.isRuntimePresent(context) -> Limitation.QNN_RUNTIME_MISSING
-            !isSupportedNpuDevice() -> Limitation.NPU_DEVICE_UNSUPPORTED
-            !source.isH264 -> Limitation.SOURCE_NOT_H264
-            !source.within1080p -> Limitation.SOURCE_RESOLUTION_TOO_HIGH
+            !source.hasVideo -> Limitation.SOURCE_NO_VIDEO
+            !glesOk -> Limitation.GLES_TOO_OLD
             else -> null
         }
 

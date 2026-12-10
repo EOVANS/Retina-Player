@@ -60,6 +60,21 @@
         <item>anime_b</item>
         <item>anime_c</item>
     </string-array>
+    <string-array name="retina_interp_target_entries" translatable="false">
+        <item>@string/retina_interp_target_auto</item>
+        <item>60 FPS</item>
+        <item>120 FPS</item>
+        <item>144 FPS</item>
+        <item>165 FPS</item>
+    </string-array>
+    <string-array name="retina_interp_target_values" translatable="false">
+        <item>auto</item>
+        <item>60</item>
+        <item>120</item>
+        <item>144</item>
+        <item>165</item>
+    </string-array>
+
     <string-array name="retina_hdr_output_entries" translatable="false">
         <item>@string/retina_hdr_auto</item>
         <item>@string/retina_hdr_sdr</item>
@@ -83,6 +98,70 @@
         <item>mobius</item>
         <item>reinhard</item>
         <item>clip</item>
+    </string-array>
+    <string-array name="retina_scale_entries" translatable="false">
+        <item>@string/retina_scale_auto</item>
+        <item>@string/retina_scale_smooth</item>
+        <item>@string/retina_scale_balanced</item>
+        <item>@string/retina_scale_sharp</item>
+        <item>@string/retina_scale_sharpest</item>
+    </string-array>
+    <string-array name="retina_scale_values" translatable="false">
+        <item></item>
+        <item>bilinear</item>
+        <item>bicubic</item>
+        <item>spline36</item>
+        <item>lanczos</item>
+    </string-array>
+    <string-array name="retina_tscale_entries" translatable="false">
+        <item>@string/retina_tscale_oversample</item>
+        <item>@string/retina_tscale_linear</item>
+        <item>@string/retina_tscale_catmull</item>
+        <item>@string/retina_tscale_mitchell</item>
+        <item>@string/retina_tscale_gaussian</item>
+        <item>@string/retina_tscale_bicubic</item>
+    </string-array>
+    <string-array name="retina_tscale_values" translatable="false">
+        <item>oversample</item>
+        <item>linear</item>
+        <item>catmull_rom</item>
+        <item>mitchell</item>
+        <item>gaussian</item>
+        <item>bicubic</item>
+    </string-array>
+    <string-array name="retina_sync_entries" translatable="false">
+        <item>@string/retina_sync_display_resample</item>
+        <item>@string/retina_sync_display_resample_vdrop</item>
+        <item>@string/retina_sync_display_vdrop</item>
+        <item>@string/retina_sync_audio</item>
+    </string-array>
+    <string-array name="retina_sync_values" translatable="false">
+        <item>display-resample</item>
+        <item>display-resample-vdrop</item>
+        <item>display-vdrop</item>
+        <item>audio</item>
+    </string-array>
+    <string-array name="retina_deband_entries" translatable="false">
+        <item>@string/retina_deband_off</item>
+        <item>@string/retina_deband_cpu</item>
+        <item>@string/retina_deband_gpu</item>
+    </string-array>
+    <string-array name="retina_deband_values" translatable="false">
+        <item></item>
+        <item>gradfun</item>
+        <item>gpu</item>
+    </string-array>
+    <string-array name="retina_hdr_output_entries2" translatable="false">
+        <item>@string/retina_hdr_output_auto</item>
+        <item>@string/retina_hdr_output_sdr</item>
+    </string-array>
+    <string-array name="retina_hdr_algo_entries2" translatable="false">
+        <item>@string/retina_hdr_algo_auto</item>
+        <item>@string/retina_hdr_algo_balanced</item>
+        <item>@string/retina_hdr_algo_film</item>
+        <item>@string/retina_hdr_algo_soft</item>
+        <item>@string/retina_hdr_algo_bright</item>
+        <item>@string/retina_hdr_algo_clip</item>
     </string-array>
     <string-array name="retina_md_colors" translatable="false">
         <item>Indigo</item>

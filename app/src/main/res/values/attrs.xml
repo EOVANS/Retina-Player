@@ -18,6 +18,16 @@
         <attr name="dialogMessage" format="string" />
     </declare-styleable>
 
+    <declare-styleable name="HeroPreference">
+        <attr name="heroKind" format="enum">
+            <enum name="comparison" value="0" />
+            <enum name="motion" value="1" />
+            <enum name="hdr" value="2" />
+        </attr>
+        <attr name="heroImage" format="reference" />
+        <attr name="heroCaption" format="string" />
+    </declare-styleable>
+
     <!-- Color to apply to separator for OK/Cancel buttons -->
     <attr name="nnf_separator_color" format="color"/>
     <!-- Drawable to use as a divider between list items (optional) -->

@@ -12,4 +12,5 @@
     <color name="retina_outline">#3B4A60</color>
     <color name="retina_glass">#F21C2533</color>
     <color name="retina_feedback">#33AAC4FF</color>
+    <color name="retina_destructive">#FFB3B5</color>
 </resources>

@@ -3,10 +3,8 @@ package `is`.xyz.mpv.preferences
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.widget.EditText
-import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
-import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.databinding.ScalerPrefBinding
 
@@ -14,12 +12,7 @@ class ScalerDialogPreference(
     context: Context,
     attrs: AttributeSet? = null
 ) : Preference(context, attrs) {
-    private var entries: Array<String>
-    private lateinit var binding: ScalerPrefBinding
-
-    private lateinit var s: MaterialAutoCompleteTextView
-    private lateinit var e1: EditText
-    private lateinit var e2: EditText
+    private val entries: Array<String>
 
     init {
         isPersistent = false
@@ -33,38 +26,24 @@ class ScalerDialogPreference(
     }
 
     override fun onClick() {
-        super.onClick()
-        val dialog = AlertDialog.Builder(context)
-        binding = ScalerPrefBinding.inflate(LayoutInflater.from(context))
+        val dialog = MaterialAlertDialogBuilder(context).setTitle(title)
+        val binding = ScalerPrefBinding.inflate(LayoutInflater.from(dialog.context))
+        val default = context.getString(R.string.retina_scaler_default)
+        val prefs = sharedPreferences ?: return
+        binding.scaler.setSimpleItems(arrayOf(default, *entries))
+        binding.scaler.setText(prefs.getString(key, "").orEmpty().ifEmpty { default }, false)
+        binding.param1.setText(prefs.getString("${key}_param1", ""))
+        binding.param2.setText(prefs.getString("${key}_param2", ""))
         dialog.setView(binding.root)
-        dialog.setTitle(title)
-        setupViews()
-        dialog.setNegativeButton(R.string.dialog_cancel) { _, _ -> }
-        dialog.setPositiveButton(R.string.dialog_ok) { _, _ -> save() }
-        dialog.create().show()
-    }
-
-    private fun setupViews() {
-        s = binding.scaler as MaterialAutoCompleteTextView
-        e1 = binding.param1
-        e2 = binding.param2
-
-        // populate Spinner and set selected item
-        s.setSimpleItems(entries)
-
-        val va = sharedPreferences?.getString(key, "") ?: ""
-        s.setText(va, false)
-
-        // populate EditText's
-        e1.setText(sharedPreferences?.getString("${key}_param1", "") ?: "")
-        e2.setText(sharedPreferences?.getString("${key}_param2", "") ?: "")
-    }
-
-    private fun save() {
-        val e = sharedPreferences?.edit()
-        e?.putString(key, s.text.toString())
-        e?.putString("${key}_param1", e1.text.toString())
-        e?.putString("${key}_param2", e2.text.toString())
-        e?.apply()
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .setPositiveButton(R.string.dialog_ok) { _, _ ->
+                val selection = binding.scaler.text.toString()
+                prefs.edit()
+                    .putString(key, if (selection == default) "" else selection)
+                    .putString("${key}_param1", binding.param1.text.toString())
+                    .putString("${key}_param2", binding.param2.text.toString())
+                    .apply()
+            }
+            .show()
     }
 }

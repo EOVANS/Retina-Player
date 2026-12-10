@@ -4,11 +4,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- Quality enhancement -->
     <string name="enhancement_title">Quality enhancement</string>
-    <string name="enhancement_section_profile">Mode</string>
-    <string name="enhancement_profile_off">Off</string>
-    <string name="enhancement_profile_quality">Quality first</string>
-    <string name="enhancement_profile_smooth">Smoothness first</string>
-    <string name="enhancement_profile_balanced">Balanced</string>
     <string name="enhancement_section_superres">Sharper picture</string>
     <string name="enhancement_section_superres_hint">AI upscaling restores sharpness and detail. Heavier modes look better but use more power.</string>
     <string name="enhancement_sr_off">Off</string>
@@ -25,8 +20,8 @@
     <string name="enhancement_section_interp_hint">Adds in-between frames so camera pans and action feel smoother.</string>
     <string name="enhancement_interp_off">Off</string>
     <string name="enhancement_interp_off_note">Play every original frame</string>
-    <string name="enhancement_interp_auto">Auto (recommended)</string>
-    <string name="enhancement_interp_auto_note">ANVIL NPU (MEMC) · not integrated yet</string>
+    <string name="enhancement_interp_auto">GPU interpolation</string>
+    <string name="enhancement_interp_auto_note">GPU temporal interpolation · can run together with super resolution</string>
 
     <string name="enhancement_reason_no_video">This file has no picture track</string>
     <string name="enhancement_reason_gles_old">This phone\'s graphics chip is too old (OpenGL ES 3.0 required)</string>
@@ -40,19 +35,19 @@
     <string name="enhancement_reason_available">Ready on this phone and video</string>
 
     <string name="enhancement_summary_none">Enhancement is off</string>
-    <string name="enhancement_summary">Sharpness: %1$s · Smoothness: %2$s</string>
+    <string name="enhancement_summary">Super resolution: %1$s · Interpolation: %2$s</string>
     <string name="enhancement_summary_all_unavailable">This phone or video can\'t use enhancement. Normal playback still works.</string>
     <string name="enhancement_shader_failed">This mode didn\'t work on this phone, so super resolution was turned off.</string>
     <string name="enhancement_interp_value_off">off</string>
-    <string name="enhancement_interp_value_auto">auto</string>
+    <string name="enhancement_interp_value_auto">on</string>
     <string name="enhancement_sr_value_off">off</string>
     <string name="enhancement_sr_value_a">Anime A</string>
     <string name="enhancement_sr_value_b">Anime B</string>
     <string name="enhancement_sr_value_c">Anime C</string>
     <string name="enhancement_sr_value_gsr">Live-action GSR</string>
     <string name="enhancement_status_sr">SR %1$s</string>
-    <string name="enhancement_status_memc">MEMC</string>
-    <string name="enhancement_status_both">SR %1$s · MEMC</string>
+    <string name="enhancement_status_memc">FI</string>
+    <string name="enhancement_status_both">SR %1$s · FI</string>
 
     <!-- Simple strings. -->
     <string name="app_name" translatable="false">Retina Player</string>
@@ -227,7 +222,7 @@
     <string name="pref_video_debanding_summary">Select video debanding mode.</string>
 
     <string name="pref_video_interpolation_title">Interpolation</string>
-    <string name="pref_video_interpolation_message">Reduce judder caused by mismatched video FPS and display refresh rate.</string>
+    <string name="pref_video_interpolation_message">Reduce judder caused by mismatched video FPS and display refresh rate. The target frame rate is limited by the screen refresh rate; a low source frame rate with a high target may cause ghosting, judder or stutter.</string>
     <string name="pref_video_interpolation_sync_default" translatable="false">audio</string>
 
     <string name="pref_video_tscale_title">Temporal interpolation filter</string>
@@ -245,8 +240,8 @@
 
     <string name="pref_gpu_debug_title">Enable OpenGL debugging</string>
 
-    <string name="pref_gpu_next_title">Use gpu-next</string>
-    <string name="pref_gpu_next_summary">Use new video rendering backend, based on libplacebo.</string>
+    <string name="pref_gpu_next_title">Use GPU Next rendering</string>
+    <string name="pref_gpu_next_summary">Use the modern rendering path for better color management, HDR tone mapping and shader features. Compatibility or performance may differ on some devices/drivers; turn it off if you see HDR or shader issues.</string>
 
     <string name="pref_version_info">Version information</string>
 

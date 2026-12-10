@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="retina_about_summary">App information, privacy and build</string>
+    <string name="retina_about_tagline">Local video playback with on-device enhancement.</string>
+    <string name="retina_about_version_badge">Version %1$s</string>
+    <string name="retina_about_local">Local playback</string>
+    <string name="retina_about_enhancement">On-device enhancement</string>
+    <string name="retina_about_material">Material 3</string>
+    <string name="retina_about_privacy">Privacy</string>
+    <string name="retina_about_privacy_body">Local videos and viewing history stay on this device. The app connects to the network when you open a network stream.</string>
+    <string name="retina_about_versions">Versions</string>
+    <string name="retina_about_versions_hint">App build and playback engine</string>
+    <string name="retina_about_build">Build information</string>
+    <string name="retina_about_app_version">App version</string>
+    <string name="retina_about_engine">Playback engine</string>
+    <string name="retina_about_technology">Technology</string>
+    <string name="retina_about_technology_hint">The components behind Retina Player</string>
+    <string name="retina_about_material_body">Adaptive colours and Android Views</string>
+    <string name="retina_about_core_body">Video decoding, playback and rendering</string>
+    <string name="retina_about_shader_body">On-device GLSL super resolution</string>
+    <string name="retina_license_project">Source repository</string>
+    <string name="retina_license_third_party_hint">License notices for components used by Retina Player.</string>
+    <string name="retina_scaler_default">Default</string>
+</resources>

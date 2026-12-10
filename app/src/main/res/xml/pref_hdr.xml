@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <is.xyz.mpv.preferences.HeroPreference
+        app:key="hdr_hero"
+        app:heroKind="hdr"
+        app:heroImage="@raw/retina_hdr_hero"
+        app:heroCaption="@string/retina_hdr_hero_caption" />
+
+    <PreferenceCategory app:title="@string/retina_hdr_settings">
+        <Preference
+            app:key="hdr_capability"
+            app:title="@string/retina_hdr_capability"
+            app:iconSpaceReserved="false"
+            app:selectable="false" />
+
+        <ListPreference
+            app:key="hdr_output"
+            app:title="@string/retina_hdr_output"
+            app:iconSpaceReserved="false"
+            app:defaultValue="auto"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_hdr_output_entries2"
+            app:entryValues="@array/retina_hdr_output_values" />
+
+        <ListPreference
+            app:key="hdr_mapping"
+            app:title="@string/retina_hdr_mapping"
+            app:iconSpaceReserved="false"
+            app:defaultValue="auto"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_hdr_algo_entries2"
+            app:entryValues="@array/retina_hdr_algorithm_values" />
+
+        <EditTextPreference
+            app:key="hdr_peak"
+            app:title="@string/retina_hdr_peak_title"
+            app:iconSpaceReserved="false"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true"
+            app:dialogMessage="@string/retina_hdr_peak_hint2" />
+    </PreferenceCategory>
+
+    <Preference
+        app:key="hdr_image_note"
+        app:iconSpaceReserved="false"
+        app:selectable="false"
+        app:summary="@string/retina_hdr_image_note" />
+</PreferenceScreen>

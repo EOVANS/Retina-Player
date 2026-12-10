@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retina_screen_size">画面大小</string>
+    <string name="retina_size_fit">自适应</string>
+    <string name="retina_size_fill">填充</string>
+    <string name="retina_size_original">原始</string>
+    <string name="retina_size_stretch">拉伸</string>
+    <string name="retina_size_widescreen">16:9</string>
+    <string name="retina_screen_size_description">画面大小：%1$s</string>
+    <string name="retina_decoder">解码方式</string>
+    <string name="retina_playback_progress">播放进度</string>
+    <string name="retina_player_tools">播放工具</string>
+    <string name="retina_boost_speed">2 倍速</string>
+    <string name="retina_speed_slower">降低倍速</string>
+    <string name="retina_speed_faster">提高倍速</string>
+    <string name="retina_speed_edit">自定义倍速</string>
+    <string name="retina_speed_invalid">请输入 0.2 至 6 之间的倍速。</string>
+    <string name="retina_previous_chapter">上一章节</string>
+    <string name="retina_next_chapter">下一章节</string>
+    <string name="retina_previous_subtitle">上一句字幕</string>
+    <string name="retina_next_subtitle">下一句字幕</string>
+    <string name="retina_stats_page">统计 %1$d</string>
+    <string name="retina_playlist_shuffle">随机</string>
+    <string name="retina_playlist_repeat">循环</string>
+</resources>

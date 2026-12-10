@@ -19,7 +19,6 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
@@ -32,9 +31,11 @@ import `is`.xyz.filepicker.DocumentPickerFragment
 import `is`.xyz.mpv.preferences.PreferenceActivity
 import `is`.xyz.mpv.ui.LibraryAccess
 import `is`.xyz.mpv.ui.LibraryVideo
+import `is`.xyz.mpv.ui.LibraryVideoActions
 import `is`.xyz.mpv.ui.RetinaHomeView
 import `is`.xyz.mpv.ui.VideoLibrary
 import `is`.xyz.mpv.ui.WatchHistory
+import `is`.xyz.mpv.ui.showRetinaMenu
 import java.util.concurrent.Executors
 
 class MainScreenFragment : Fragment() {
@@ -45,6 +46,7 @@ class MainScreenFragment : Fragment() {
     private var access = LibraryAccess.NONE
     private var observingMedia = false
     private val storage = Executors.newSingleThreadExecutor()
+    private val videoActions = LibraryVideoActions(this, storage, { play(it.path, background = true) }, ::refreshLibrary)
     private val historyObserver = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> showHistory() }
     private val mediaObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
@@ -78,6 +80,11 @@ class MainScreenFragment : Fragment() {
         refreshLibrary()
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        videoActions.restoreState(savedInstanceState?.getBundle("video_change"))
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         lastPath = savedInstanceState?.getString("last_path").orEmpty()
         return RetinaHomeView(
@@ -89,7 +96,8 @@ class MainScreenFragment : Fragment() {
             openSources = ::openSources,
             requestAccess = ::requestMediaAccess,
             retry = ::refreshLibrary,
-            removeHistory = { WatchHistory.remove(requireContext(), it.path) }
+            removeHistory = { WatchHistory.remove(requireContext(), it.path) },
+            openVideoActions = videoActions::show
         ).also { screen = it }
     }
 
@@ -122,6 +130,7 @@ class MainScreenFragment : Fragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("last_path", lastPath)
+        outState.putBundle("video_change", videoActions.saveState())
         screen?.let { view -> outState.putBundle("retina_screen", Bundle().also(view::captureState)) }
     }
 
@@ -220,28 +229,27 @@ class MainScreenFragment : Fragment() {
 
     private fun openSources(anchor: View) {
         val lastFolder = preferences().getString("MainScreenFragment_remember_data", null)
-        PopupMenu(requireContext(), anchor).apply {
-            val entries = listOf(R.string.retina_open_document, R.string.retina_browse_files, R.string.retina_open_folder)
-            for (entry in entries) menu.add(0, entry, 0, entry)
-            if (!lastFolder.isNullOrBlank()) menu.add(0, R.string.retina_saved_folder, 0, R.string.retina_saved_folder)
-            setOnMenuItemClickListener {
-                try {
-                    when (it.itemId) {
-                        R.string.retina_open_document -> documentOpener.launch(arrayOf("*/*"))
-                        R.string.retina_browse_files -> openPicker(FilePickerActivity.FILE_PICKER)
-                        R.string.retina_open_folder -> documentTreeOpener.launch(null)
-                        R.string.retina_saved_folder -> {
-                            val root = Uri.parse(lastFolder)
-                            if (DocumentPickerFragment.isTreeUsable(requireContext(), root)) openFolder(root)
-                            else toast(R.string.retina_folder_unavailable)
-                        }
+        val entries = buildList {
+            add(R.string.retina_open_document)
+            add(R.string.retina_browse_files)
+            add(R.string.retina_open_folder)
+            if (!lastFolder.isNullOrBlank()) add(R.string.retina_saved_folder)
+        }
+        anchor.showRetinaMenu(entries) { item ->
+            try {
+                when (item) {
+                    R.string.retina_open_document -> documentOpener.launch(arrayOf("*/*"))
+                    R.string.retina_browse_files -> openPicker(FilePickerActivity.FILE_PICKER)
+                    R.string.retina_open_folder -> documentTreeOpener.launch(null)
+                    R.string.retina_saved_folder -> {
+                        val root = Uri.parse(lastFolder)
+                        if (DocumentPickerFragment.isTreeUsable(requireContext(), root)) openFolder(root)
+                        else toast(R.string.retina_folder_unavailable)
                     }
-                } catch (_: ActivityNotFoundException) {
-                    toast(R.string.retina_picker_unavailable)
                 }
-                true
+            } catch (_: ActivityNotFoundException) {
+                toast(R.string.retina_picker_unavailable)
             }
-            show()
         }
     }
 
@@ -263,10 +271,11 @@ class MainScreenFragment : Fragment() {
         }
     }
 
-    private fun play(path: String) {
+    private fun play(path: String, background: Boolean = false) {
         val request = if (path.startsWith("content://")) {
-            Intent(Intent.ACTION_VIEW, Uri.parse(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            Intent(Intent.ACTION_VIEW, Uri.parse(path))
         } else Intent().putExtra("filepath", path)
+        if (background) request.putExtra(MPVActivity.EXTRA_PLAY_IN_BACKGROUND, true)
         startActivity(request.setClass(requireContext(), MPVActivity::class.java))
     }
 

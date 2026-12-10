@@ -3,6 +3,7 @@ package `is`.xyz.mpv.preferences
 import android.content.ActivityNotFoundException
 import android.content.SharedPreferences
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.net.Uri
@@ -10,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.view.Display
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -21,6 +23,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,13 +37,13 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceScreen
+import androidx.preference.SwitchPreferenceCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.enhancement.AnvilBridge
 import `is`.xyz.mpv.enhancement.DevicePerformance
-import `is`.xyz.mpv.enhancement.EnhancementManager
-import `is`.xyz.mpv.enhancement.EnhancementProfile
 import `is`.xyz.mpv.enhancement.InterpMode
 import `is`.xyz.mpv.enhancement.SuperResMode
 import `is`.xyz.mpv.ui.AppearancePreference
@@ -107,7 +110,7 @@ open class PreferenceActivity : AppCompatActivity(),
             }
         }
         val root = FrameLayout(this).apply {
-            setBackgroundColor(getColor(R.color.retina_page))
+            setBackgroundColor(RetinaStyle.pageColor(this@PreferenceActivity))
             addView(frameLayout, FrameLayout.LayoutParams(-1, -1, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
             addView(toolbar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
             addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ ->
@@ -138,6 +141,10 @@ open class PreferenceActivity : AppCompatActivity(),
                 .commitNow()
         }
         updateToolbarTitle()
+        root.post {
+            if (toolbarHeight <= 0) toolbarHeight = toolbar.height
+            currentPage()?.applyInsets()
+        }
     }
 
     protected open fun initialPage(): SettingsPage {
@@ -176,7 +183,8 @@ open class PreferenceActivity : AppCompatActivity(),
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         if (key == RetinaStyle.STYLE ||
-            (key == RetinaStyle.CUSTOM_COLOR && RetinaStyle.mode(this) == "custom"))
+            (key == RetinaStyle.CUSTOM_COLOR && RetinaStyle.mode(this) == "custom") ||
+            (key == RetinaStyle.AMOLED && RetinaStyle.night(this)))
             recreate()
     }
 
@@ -184,16 +192,21 @@ open class PreferenceActivity : AppCompatActivity(),
         caller: PreferenceFragmentCompat, pref: Preference
     ): Boolean {
         val destination = pref.fragment ?: return false
-        if (openingPage) return true
+        openSettingsPage(destination, pref.extras)
+        return true
+    }
+
+    internal fun openSettingsPage(page: Class<out SettingsPage>) = openSettingsPage(page.name)
+
+    private fun openSettingsPage(destination: String, arguments: Bundle? = null) {
+        if (openingPage) return
         openingPage = true
         WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
         currentFocus?.clearFocus()
         // As in Frequentum, leave Back to WindowManager between settings windows.
         startActivity(Intent(this, PreferenceActivity::class.java)
             .putExtra(EXTRA_PAGE, destination)
-            .putExtra(EXTRA_ARGS, pref.extras))
-
-        return true
+            .putExtra(EXTRA_ARGS, arguments))
     }
 
     private companion object {
@@ -203,6 +216,7 @@ open class PreferenceActivity : AppCompatActivity(),
 
     abstract class SettingsPage(@get:StringRes internal val titleId: Int) : PreferenceFragmentCompat() {
         private var cards: SettingsCards? = null
+        private var initialScrollDone = false
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
@@ -214,6 +228,7 @@ open class PreferenceActivity : AppCompatActivity(),
                     .also(listView::addItemDecoration)
             }
             applyInsets()
+            listView.post { if (view != null) applyInsets() }
         }
 
         override fun onDestroyView() {
@@ -229,8 +244,15 @@ open class PreferenceActivity : AppCompatActivity(),
             val top = activity.toolbarHeight + list.context.dp(4)
             val gutter = if (this is SettingsFragment || cards != null) list.context.dp(16) else 0
             val bottom = activity.bottomInset + list.context.dp(12)
-            if (list.paddingTop != top || list.paddingBottom != bottom || list.paddingStart != gutter)
+            if (list.paddingTop != top || list.paddingBottom != bottom || list.paddingStart != gutter) {
                 list.setPaddingRelative(gutter, top, gutter, bottom)
+                if (!initialScrollDone && activity.toolbarHeight > 0) {
+                    initialScrollDone = true
+                    list.post {
+                        (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(0, 0)
+                    }
+                }
+            }
         }
     }
 
@@ -370,20 +392,6 @@ open class PreferenceActivity : AppCompatActivity(),
                 true
             }
             updateBlacklistSummary()
-            findPreference<EditTextPreference>("hdr_peak")?.apply {
-                setOnBindEditTextListener { it.inputType = android.text.InputType.TYPE_CLASS_NUMBER }
-                setOnPreferenceChangeListener { _, value ->
-                    (value as? String)?.toIntOrNull()?.let { it in 0..10000 } == true
-                }
-            }
-            findPreference<ListPreference>(EnhancementManager.PREF_SUPERRES)?.setOnPreferenceChangeListener { _, value ->
-                changeSuperResDefault(value.toString())
-                true
-            }
-            findPreference<Preference>("enh_interpolation_status")?.setSummary(
-                if (AnvilBridge.FEATURE_IMPLEMENTED) DevicePerformance.interpolation.labelRes()
-                else R.string.enhancement_reason_interp_pending
-            )
         }
 
         private fun chooseBlacklistSources() {
@@ -453,18 +461,87 @@ open class PreferenceActivity : AppCompatActivity(),
             return relative
         }
 
-        private fun changeSuperResDefault(mode: String) {
-            preferenceManager.sharedPreferences?.edit {
-                when (mode) {
-                    "auto" -> remove(EnhancementManager.PREF_PROFILE)
-                    "off" -> putString(EnhancementManager.PREF_PROFILE, EnhancementProfile.OFF.prefValue)
-                    else -> putString(EnhancementManager.PREF_PROFILE, EnhancementProfile.QUALITY.prefValue)
+        private companion object {
+            const val BLACKLIST_KEY = "file_blacklist"
+        }
+    }
+
+    class SuperResolutionPreference : SettingsPage(R.string.retina_sr_page_title) {
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            setPreferencesFromResource(R.xml.pref_super_resolution, rootKey)
+            val hero = findPreference<HeroPreference>("sr_hero")
+            val mode = findPreference<ListPreference>("enh_superres")
+            applySuperResLevel(hero, mode?.value)
+            mode?.setOnPreferenceChangeListener { _, newValue ->
+                applySuperResLevel(hero, newValue as? String)
+                true
+            }
+        }
+
+        private fun applySuperResLevel(hero: HeroPreference?, value: String?) {
+            hero?.setLevel(when (value) {
+                "anime_a" -> 1
+                "anime_b" -> 2
+                "anime_c" -> 3
+                else -> 0
+            })
+        }
+    }
+
+    class InterpolationPreference : SettingsPage(R.string.retina_interp_page_title) {
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            setPreferencesFromResource(R.xml.pref_interpolation, rootKey)
+            val interpolation = findPreference<SwitchPreferenceCompat>("video_interpolation") ?: return
+            val prefs = preferenceManager.sharedPreferences ?: return
+            if (!prefs.contains("video_interpolation")) {
+                interpolation.isChecked = DevicePerformance.temporalInterpolation(requireContext())
+            }
+        }
+    }
+
+    class HdrPreference : SettingsPage(R.string.retina_hdr_page_title) {
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            setPreferencesFromResource(R.xml.pref_hdr, rootKey)
+            val hero = findPreference<HeroPreference>("hdr_hero")
+            hero?.prepare()
+            updateHdrCapability(hero?.hasGainMap() == true)
+            findPreference<EditTextPreference>("hdr_peak")?.apply {
+                setOnBindEditTextListener { it.inputType = android.text.InputType.TYPE_CLASS_NUMBER }
+                setOnPreferenceChangeListener { _, value ->
+                    (value as? String)?.toIntOrNull()?.let { it in 0..10000 } == true
                 }
             }
         }
 
-        private companion object {
-            const val BLACKLIST_KEY = "file_blacklist"
+        override fun onDestroy() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                activity?.window?.attributes = activity?.window?.attributes?.apply {
+                    colorMode = ActivityInfo.COLOR_MODE_DEFAULT
+                }
+            }
+            super.onDestroy()
+        }
+
+        private fun updateHdrCapability(gainMapLoaded: Boolean) {
+            val display = ContextCompat.getDisplayOrDefault(requireContext())
+            val types = display.hdrCapabilities?.supportedHdrTypes?.map {
+                when (it) {
+                    Display.HdrCapabilities.HDR_TYPE_HDR10 -> "HDR10"
+                    Display.HdrCapabilities.HDR_TYPE_HDR10_PLUS -> "HDR10+"
+                    Display.HdrCapabilities.HDR_TYPE_HLG -> "HLG"
+                    Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION -> "Dolby Vision"
+                    else -> "HDR"
+                }
+            }?.distinct().orEmpty()
+            val capability = when {
+                types.isEmpty() -> getString(R.string.retina_hdr_cap_none)
+                display.isHdr -> getString(R.string.retina_hdr_cap_supported, types.joinToString(" / "))
+                else -> getString(R.string.retina_hdr_cap_inactive, types.joinToString(" / "))
+            }
+            val gainMap = getString(
+                if (gainMapLoaded) R.string.retina_hdr_gainmap_yes else R.string.retina_hdr_gainmap_no
+            )
+            findPreference<Preference>("hdr_capability")?.summary = "$capability\n$gainMap"
         }
     }
 

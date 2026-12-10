@@ -2,6 +2,7 @@ package `is`.xyz.mpv.ui
 
 import android.content.Context
 import android.graphics.Outline
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -9,7 +10,6 @@ import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
 import android.widget.ScrollView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -32,7 +32,8 @@ internal class RetinaHomeView(
     private val openSources: (View) -> Unit,
     private val requestAccess: () -> Unit,
     private val retry: () -> Unit,
-    private val removeHistory: (LibraryVideo) -> Unit
+    private val removeHistory: (LibraryVideo) -> Unit,
+    openVideoActions: (LibraryVideo) -> Unit
 ) : FrameLayout(context) {
     private val preferences = context.getSharedPreferences("retina_ui", Context.MODE_PRIVATE)
     private var tab = RetinaTab.entries.getOrNull(state?.getInt("tab") ?: 0) ?: RetinaTab.HOME
@@ -75,14 +76,15 @@ internal class RetinaHomeView(
         addView(empty, LayoutParams(-1, -2))
     }
     private val layout = GridLayoutManager(context, columns)
-    private val cardAdapter = VideoCardsAdapter(::openTile, ::historyActions)
+    private val cardAdapter = VideoCardsAdapter(::openTile, ::historyActions, openVideoActions)
     private val cards = RecyclerView(context).apply {
         layoutManager = layout
         adapter = cardAdapter
+        itemAnimator = null
         clipToPadding = false
     }
     private val videoArea = FrameLayout(context).apply {
-        setBackgroundColor(context.getColor(R.color.retina_video_area))
+        setBackgroundColor(RetinaStyle.videoAreaColor(context))
         clipToOutline = true
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
@@ -97,7 +99,7 @@ internal class RetinaHomeView(
     private val navigation = RetinaTabBar(context, ::setTab)
 
     init {
-        setBackgroundColor(context.getColor(R.color.retina_page))
+        setBackgroundColor(RetinaStyle.pageColor(context))
         content.addView(header, LinearLayout.LayoutParams(-1, -2))
         content.addView(videoArea, LinearLayout.LayoutParams(-1, 0, 1f).apply {
             topMargin = context.dp(8)
@@ -109,7 +111,8 @@ internal class RetinaHomeView(
         layout.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int {
                 if (cardAdapter.currentList.getOrNull(position)?.second == true) return columns
-                return if (tab == RetinaTab.HOME && position == 0 && !wide) columns else 1
+                val item = cardAdapter.currentList.getOrNull(position)?.first as? LibraryTile.Video
+                return if (item?.recent == true && position == 0 && !wide) columns else 1
             }
         }
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
@@ -236,13 +239,20 @@ internal class RetinaHomeView(
         content.requestFocus()
         navigation.select(tab)
         buildHeader()
+        // A tab change applies its own list before the next layout, without diffing across tabs.
+        cardAdapter.submitList(null)
         val (position, offset) = positions[tab] ?: (0 to 0)
         showAt(position, offset)
     }
 
     private fun scrollPosition(): Pair<Int, Int> {
         val position = layout.findFirstVisibleItemPosition()
-        return position.coerceAtLeast(0) to (layout.findViewByPosition(position)?.top ?: 0)
+        val offset = layout.findViewByPosition(position)?.let { child ->
+            val bounds = Rect()
+            layout.getDecoratedBoundsWithMargins(child, bounds)
+            bounds.top - cards.paddingTop
+        } ?: 0
+        return position.coerceAtLeast(0) to offset
     }
 
     private fun showAt(position: Int = 0, offset: Int = 0) {
@@ -379,26 +389,18 @@ internal class RetinaHomeView(
     private fun headerSpacing() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = context.dp(8) }
 
     private fun showSort(anchor: View) {
-        PopupMenu(context, anchor).apply {
-            menu.add(1, R.string.retina_sort_recent, 0, R.string.retina_sort_recent).isChecked = !sortByName
-            menu.add(1, R.string.retina_sort_name, 1, R.string.retina_sort_name).isChecked = sortByName
-            menu.setGroupCheckable(1, true, true)
-            setOnMenuItemClickListener {
-                sortByName = it.itemId == R.string.retina_sort_name
-                preferences.edit().putBoolean("sort_by_name", sortByName).apply()
-                showAt()
-                true
-            }
-            show()
+        anchor.showRetinaMenu(
+            listOf(R.string.retina_sort_recent, R.string.retina_sort_name),
+            if (sortByName) R.string.retina_sort_name else R.string.retina_sort_recent
+        ) { item ->
+            sortByName = item == R.string.retina_sort_name
+            preferences.edit().putBoolean("sort_by_name", sortByName).apply()
+            showAt()
         }
     }
 
     private fun historyActions(video: LibraryVideo, anchor: View) {
-        PopupMenu(context, anchor).apply {
-            menu.add(R.string.retina_history_remove)
-            setOnMenuItemClickListener { removeHistory(video); true }
-            show()
-        }
+        anchor.showRetinaMenu(listOf(R.string.retina_history_remove)) { removeHistory(video) }
     }
 
     private fun openTile(tile: LibraryTile) {
@@ -447,7 +449,7 @@ internal class RetinaHomeView(
 
     private fun videos(items: List<LibraryVideo>): List<LibraryTile.Video> {
         val sorted = if (sortByName) items.sortedWith(compareBy(collator()) { it.title }) else items
-        return sorted.map { LibraryTile.Video(it) }
+        return sorted.map { LibraryTile.Video(it, allowsActions = tab == RetinaTab.LIBRARY) }
     }
 
     private fun updateEmpty() {

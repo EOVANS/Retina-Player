@@ -35,6 +35,13 @@
             app:useSimpleSummaryProvider="true"
             app:entries="@array/retina_md_colors"
             app:entryValues="@array/retina_md_values" />
+
+        <SwitchPreferenceCompat
+            app:key="retina_amoled"
+            app:title="@string/retina_amoled"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false"
+            app:summary="@string/retina_amoled_hint" />
     </PreferenceCategory>
 
     <SwitchPreferenceCompat

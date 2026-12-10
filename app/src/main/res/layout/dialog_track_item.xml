@@ -4,7 +4,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?selectableItemBackground"
-    android:drawableStart="?android:listChoiceIndicatorSingle"
     android:ellipsize="middle"
     android:gravity="center_vertical"
     android:singleLine="true"
@@ -13,4 +12,4 @@
     android:paddingEnd="?listPreferredItemPaddingEnd"
     android:text="#1: SDH (eng)"
     android:textAppearance="?android:textAppearanceMedium"
-    android:textColor="?textColorAlertDialogListItem" />
+    android:textColor="@color/retina_text" />

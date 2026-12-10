@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <is.xyz.mpv.preferences.HeroPreference
+        app:key="interp_hero"
+        app:heroKind="motion"
+        app:heroCaption="@string/retina_interp_hero_caption" />
+
+    <PreferenceCategory app:title="@string/retina_interp_settings">
+        <SwitchPreferenceCompat
+            app:key="video_interpolation"
+            app:title="@string/retina_interp_enable"
+            app:iconSpaceReserved="false"
+            app:summary="@string/retina_interp_enable_summary" />
+
+        <ListPreference
+            app:key="video_interp_target"
+            app:title="@string/retina_interp_target"
+            app:iconSpaceReserved="false"
+            app:defaultValue="auto"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_interp_target_entries"
+            app:entryValues="@array/retina_interp_target_values" />
+
+        <ListPreference
+            app:key="video_tscale"
+            app:title="@string/retina_interp_smooth"
+            app:iconSpaceReserved="false"
+            app:defaultValue="oversample"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_tscale_entries"
+            app:entryValues="@array/retina_tscale_values" />
+
+        <ListPreference
+            app:key="video_sync"
+            app:title="@string/retina_interp_sync"
+            app:iconSpaceReserved="false"
+            app:defaultValue="display-resample"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_sync_entries"
+            app:entryValues="@array/retina_sync_values" />
+    </PreferenceCategory>
+
+    <Preference
+        app:key="interp_anvil_note"
+        app:title="@string/retina_anvil_interpolation"
+        app:iconSpaceReserved="false"
+        app:selectable="false"
+        app:summary="@string/retina_interp_anvil_note" />
+
+    <Preference
+        app:key="interp_note"
+        app:iconSpaceReserved="false"
+        app:selectable="false"
+        app:summary="@string/retina_interp_note" />
+</PreferenceScreen>

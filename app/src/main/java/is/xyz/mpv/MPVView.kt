@@ -129,6 +129,8 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         if (sharedPreferences.getBoolean("remember_aspect", false)) {
             sharedPreferences.getString("last_aspect", null)?.let { MPVLib.setOptionString("video-aspect-override", it) }
             sharedPreferences.getString("last_panscan", null)?.let { MPVLib.setOptionString("panscan", it) }
+            sharedPreferences.getString("last_keepaspect", null)?.let { MPVLib.setOptionString("keepaspect", it) }
+            sharedPreferences.getString("last_video_unscaled", null)?.let { MPVLib.setOptionString("video-unscaled", it) }
         }
     }
 

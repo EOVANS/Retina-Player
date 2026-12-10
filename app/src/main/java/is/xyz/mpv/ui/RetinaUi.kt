@@ -29,7 +29,7 @@ internal fun Context.rounded(@ColorRes fill: Int, radius: Int, @ColorRes stroke:
     GradientDrawable().apply {
         setColor(uiColor(fill))
         cornerRadius = dp(radius).toFloat()
-        if (stroke != 0) setStroke(dp(1), getColor(stroke))
+        if (stroke != 0) setStroke(dp(1), uiColor(stroke))
     }
 
 internal fun Context.feedback(@ColorRes fill: Int, radius: Int, @ColorRes stroke: Int = 0) =
@@ -43,7 +43,7 @@ internal fun Context.label(text: CharSequence, size: Int, medium: Boolean = fals
     TextView(this).apply {
         this.text = text
         textSize = size.toFloat()
-        setTextColor(context.getColor(R.color.retina_text))
+        setTextColor(context.uiColor(R.color.retina_text))
         if (medium) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 
@@ -62,7 +62,7 @@ internal fun Context.icon(icon: Int, @ColorRes tint: Int = R.color.retina_text) 
 internal fun Context.circleButton(icon: Int, title: Int, action: () -> Unit) =
     ImageButton(this).apply {
         setImageResource(icon)
-        imageTintList = ColorStateList.valueOf(context.getColor(R.color.retina_text))
+        imageTintList = ColorStateList.valueOf(context.uiColor(R.color.retina_accent))
         scaleType = ImageView.ScaleType.CENTER
         contentDescription = context.getText(title)
         tooltipText = contentDescription
@@ -94,8 +94,8 @@ internal class RetinaSearchField(
         imeOptions = EditorInfo.IME_ACTION_SEARCH
         setHint(title)
         setText(value)
-        setTextColor(context.getColor(R.color.retina_text))
-        setHintTextColor(context.getColor(R.color.retina_secondary))
+        setTextColor(context.uiColor(R.color.retina_text))
+        setHintTextColor(context.uiColor(R.color.retina_secondary))
         textSize = 16f
         setPadding(0, 0, 0, 0)
         background = null

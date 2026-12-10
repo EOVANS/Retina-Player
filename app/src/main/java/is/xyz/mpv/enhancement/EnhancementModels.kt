@@ -1,18 +1,5 @@
 package `is`.xyz.mpv.enhancement
 
-/** User-selectable enhancement profile (the single scheduler entry point). */
-enum class EnhancementProfile(val prefValue: String) {
-    OFF("off"),
-    QUALITY("quality"),
-    SMOOTH("smooth"),
-    BALANCED("balanced");
-
-    companion object {
-        fun fromPref(value: String?): EnhancementProfile =
-            entries.firstOrNull { it.prefValue == value } ?: OFF
-    }
-}
-
 /** Super resolution presets. GSR is reserved for Adreno devices (not integrated yet). */
 enum class SuperResMode(val prefValue: String) {
     OFF("off"),
@@ -45,7 +32,12 @@ enum class Limitation {
     SHADER_UNAVAILABLE
 }
 
-data class SourceInfo(val codec: String, val width: Int, val height: Int) {
+data class SourceInfo(
+    val codec: String,
+    val width: Int,
+    val height: Int,
+    val fps: Double = 0.0
+) {
     val hasVideo: Boolean get() = width > 0 && height > 0
 
     val isH264: Boolean get() {
@@ -68,9 +60,9 @@ data class CapabilityReport(
 )
 
 data class EnhancementState(
-    val profile: EnhancementProfile,
-    val requestedSuperRes: SuperResMode,
     val effectiveSuperRes: SuperResMode,
     val effectiveInterpolation: InterpMode,
+    /** Desired output FPS before the display refresh cap; 0 when interpolation is off. */
+    val desiredInterpolationFps: Double = 0.0,
     val capabilities: CapabilityReport
 )

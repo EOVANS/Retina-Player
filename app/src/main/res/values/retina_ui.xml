@@ -16,10 +16,6 @@
     <color name="retina_cover_bottom">#152137</color>
     <color name="retina_player_panel">#E01A2332</color>
     <color name="retina_player_action">#D936548A</color>
-    <color name="retina_tab_track">#152137</color>
-    <color name="retina_tab_inactive">#9FB0C8</color>
-    <color name="retina_tab_active_surface">#FFFFFF</color>
-    <color name="retina_tab_active_icon">#152137</color>
     <string name="retina_home">Home</string>
     <string name="retina_search">Search</string>
     <string name="retina_library">Library</string>
@@ -57,6 +53,8 @@
     <string name="retina_sort_recent">Recently added</string>
     <string name="retina_sort_name">Name</string>
     <string name="retina_history_remove">Remove from recently watched</string>
+    <string name="retina_menu_selected">Selected</string>
+    <string name="retina_video_unavailable">Can’t open this file. It may have been moved or deleted, or access may have changed.</string>
     <string name="retina_video_actions">Video actions</string>
     <string name="retina_settings_playback">Playback</string>
     <string name="retina_settings_advanced">Tools and information</string>
@@ -68,4 +66,18 @@
         <item quantity="one">%d video</item>
         <item quantity="other">%d videos</item>
     </plurals>
+    <color name="retina_destructive">#A6212D</color>
+    <string name="retina_video_delete">Delete video</string>
+    <string name="retina_video_delete_message">Permanently delete “%1$s”?</string>
+    <string name="retina_video_rename">Rename</string>
+    <string name="retina_video_name">Video name</string>
+    <string name="retina_video_invalid_name">Enter a valid file name.</string>
+    <string name="retina_video_change_failed">Couldn’t change this video. Check that the file is available and writable.</string>
+    <string name="retina_video_share">Share</string>
+    <string name="retina_video_details">Video details</string>
+    <string name="retina_video_duration">Duration: %1$s</string>
+    <string name="retina_video_resolution">Resolution: %1$d × %2$d</string>
+    <string name="retina_video_size">Size: %1$s</string>
+    <string name="retina_video_type">Type: %1$s</string>
+    <string name="retina_video_folder">Folder: %1$s</string>
 </resources>

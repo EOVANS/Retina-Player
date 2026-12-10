@@ -3,9 +3,12 @@ package `is`.xyz.mpv
 import android.content.SharedPreferences
 import android.content.res.Resources
 import android.graphics.PointF
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import kotlin.math.*
 
 enum class PropertyChange {
@@ -14,6 +17,8 @@ enum class PropertyChange {
     Volume,
     Bright,
     Finalize,
+    BoostStart,
+    BoostEnd,
 
     /* Tap gestures */
     SeekFixed,
@@ -33,9 +38,18 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
         ControlSeek,
         ControlVolume,
         ControlBright,
+        Boost,
     }
 
     private var state = State.Up
+    private val main = Handler(Looper.getMainLooper())
+    private val longPress = Runnable {
+        if (state == State.Down) {
+            state = State.Boost
+            lastTapTime = 0L
+            sendPropertyChange(PropertyChange.BoostStart, 0f)
+        }
+    }
     // relevant movement direction for the current state (0=H, 1=V)
     private var stateDirection = 0
 
@@ -167,6 +181,7 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
                 sendPropertyChange(PropertyChange.Volume, CONTROL_VOLUME_MAX * dr)
             State.ControlBright ->
                 sendPropertyChange(PropertyChange.Bright, CONTROL_BRIGHT_MAX * dr)
+            State.Boost -> Unit
         }
         return state != State.Up && state != State.Down
     }
@@ -199,6 +214,17 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
         tapGestureRight = map2[get("gesture_tap_right", R.string.pref_gesture_tap_right_default)]
     }
 
+    fun cancel() {
+        main.removeCallbacks(longPress)
+        when (state) {
+            State.Up, State.Down -> Unit
+            State.Boost -> sendPropertyChange(PropertyChange.BoostEnd, 0f)
+            else -> sendPropertyChange(PropertyChange.Finalize, 0f)
+        }
+        state = State.Up
+        lastTapTime = 0
+    }
+
     fun onTouchEvent(e: MotionEvent): Boolean {
         if (width < 1 || height < 1) {
             Log.w(TAG, "TouchGestures: width or height not set!")
@@ -210,14 +236,21 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
         }
         var gestureHandled = false
         val point = PointF(e.x, e.y)
-        when (e.action) {
+        when (e.actionMasked) {
             MotionEvent.ACTION_UP -> {
+                main.removeCallbacks(longPress)
+                if (state == State.Boost) {
+                    cancel()
+                    return true
+                }
+                if (state == State.Up) return false
                 gestureHandled = processMovement(point) or processTap(point)
                 if (state != State.Down)
                     sendPropertyChange(PropertyChange.Finalize, 0f)
                 state = State.Up
             }
             MotionEvent.ACTION_DOWN -> {
+                if (state != State.Up) cancel()
                 // deadzone on top/bottom
                 if (e.y < height * DEADZONE / 100 || e.y > height * (100 - DEADZONE) / 100)
                     return false
@@ -225,11 +258,19 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
                 processTap(point)
                 lastPos.set(point)
                 state = State.Down
+                main.postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
                 // always return true on ACTION_DOWN to continue receiving events
                 gestureHandled = true
             }
             MotionEvent.ACTION_MOVE -> {
-                gestureHandled = processMovement(point)
+                if (state == State.Up) return false
+                if (PointF(point.x - initialPos.x, point.y - initialPos.y).length() >= trigger)
+                    main.removeCallbacks(longPress)
+                gestureHandled = state == State.Boost || processMovement(point)
+            }
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+                cancel()
+                return true
             }
         }
         return gestureHandled

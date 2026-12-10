@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="retina_about_summary">应用信息、隐私和构建版本</string>
+    <string name="retina_about_tagline">支持端侧画质增强的本地视频播放器。</string>
+    <string name="retina_about_version_badge">版本 %1$s</string>
+    <string name="retina_about_local">本地播放</string>
+    <string name="retina_about_enhancement">端侧画质增强</string>
+    <string name="retina_about_material">Material 3</string>
+    <string name="retina_about_privacy">隐私</string>
+    <string name="retina_about_privacy_body">本地视频和观看记录保存在设备上。打开网络串流时，应用会连接网络。</string>
+    <string name="retina_about_versions">版本信息</string>
+    <string name="retina_about_versions_hint">应用构建与播放内核</string>
+    <string name="retina_about_build">构建信息</string>
+    <string name="retina_about_app_version">应用版本</string>
+    <string name="retina_about_engine">播放内核</string>
+    <string name="retina_about_technology">技术栈</string>
+    <string name="retina_about_technology_hint">Retina Player 使用的主要技术</string>
+    <string name="retina_about_material_body">动态配色与 Android 原生界面</string>
+    <string name="retina_about_core_body">视频解码、播放和渲染</string>
+    <string name="retina_about_shader_body">端侧 GLSL 超分辨率</string>
+    <string name="retina_license_project">项目源代码</string>
+    <string name="retina_license_third_party_hint">Retina Player 所使用组件的许可证。</string>
+    <string name="retina_scaler_default">默认</string>
+</resources>

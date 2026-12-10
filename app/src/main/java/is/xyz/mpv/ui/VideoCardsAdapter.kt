@@ -13,6 +13,7 @@ import android.text.format.DateUtils
 import android.util.LruCache
 import android.util.Size
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -28,12 +29,13 @@ import java.util.concurrent.Future
 
 internal sealed interface LibraryTile {
     data class Folder(val key: String, val title: String, val count: Int) : LibraryTile
-    data class Video(val item: LibraryVideo, val recent: Boolean = false) : LibraryTile
+    data class Video(val item: LibraryVideo, val recent: Boolean = false, val allowsActions: Boolean = false) : LibraryTile
 }
 
 internal class VideoCardsAdapter(
     private val onOpen: (LibraryTile) -> Unit,
-    private val onHistoryAction: (LibraryVideo, android.view.View) -> Unit
+    private val onHistoryAction: (LibraryVideo, View) -> Unit,
+    private val onLibraryAction: (LibraryVideo) -> Unit
 ) : ListAdapter<Pair<LibraryTile, Boolean>, VideoCardsAdapter.Card>(Diff) {
     override fun getItemViewType(position: Int) = if (getItem(position).second) 1 else 0
 
@@ -48,9 +50,9 @@ internal class VideoCardsAdapter(
     }
 
     internal inner class Card(private val context: Context, private val list: Boolean) :
-        RecyclerView.ViewHolder(LinearLayout(context)) {
-        private val root = itemView as LinearLayout
-        private val cover = FrameLayout(context)
+        RecyclerView.ViewHolder(CardLayout(context, list)) {
+        private val root = itemView as CardLayout
+        private val cover = root.cover
         private val fallback = context.icon(R.drawable.ic_retina_video, android.R.color.white)
         private val image = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         private val details = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -74,7 +76,7 @@ internal class VideoCardsAdapter(
 
         init {
             root.orientation = if (list) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-            root.gravity = Gravity.CENTER_VERTICAL
+            root.gravity = if (list) Gravity.CENTER_VERTICAL else Gravity.TOP
             root.background = context.feedback(R.color.retina_surface, 22)
             root.clipToOutline = true
             root.isFocusable = true
@@ -97,15 +99,7 @@ internal class VideoCardsAdapter(
                 LinearLayout.LayoutParams(-1, context.dp(120))
             }
             root.addView(cover, coverParams)
-            if (list) cover.clipToOutline = true
-            else root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
-                if (right - left != oldRight - oldLeft) {
-                    val height = ((right - left) * 9 / 16).coerceIn(context.dp(78), context.dp(340))
-                    if (cover.layoutParams.height != height) {
-                        cover.layoutParams = cover.layoutParams.apply { this.height = height }
-                    }
-                }
-            }
+            cover.clipToOutline = list
 
             val text = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -122,8 +116,14 @@ internal class VideoCardsAdapter(
             cancelThumbnail()
             image.setImageDrawable(null)
             root.setOnClickListener { onOpen(tile) }
-            boundVideo = (tile as? LibraryTile.Video)?.item
-            more.isVisible = (tile as? LibraryTile.Video)?.recent == true
+            val video = tile as? LibraryTile.Video
+            boundVideo = video?.item
+            more.isVisible = video?.recent == true
+            root.setOnLongClickListener(if (video?.allowsActions == true) View.OnLongClickListener {
+                onLibraryAction(video.item)
+                true
+            } else null)
+            root.isLongClickable = video?.allowsActions == true
             durationBadge.isVisible = false
             when (tile) {
                 is LibraryTile.Folder -> {
@@ -204,6 +204,18 @@ internal class VideoCardsAdapter(
                 cache.put(key, bitmap)
                 image.post { if (signal === request) image.setImageBitmap(bitmap) }
             }
+        }
+    }
+
+    private class CardLayout(context: Context, private val list: Boolean) : LinearLayout(context) {
+        val cover = FrameLayout(context)
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            if (!list && MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+                val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+                cover.layoutParams.height = (width * 9 / 16).coerceIn(context.dp(78), context.dp(340))
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }
 

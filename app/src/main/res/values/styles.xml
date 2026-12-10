@@ -24,6 +24,8 @@
         <item name="colorPrimaryContainer">@color/retina_accent_surface</item>
         <item name="colorOnPrimaryContainer">@color/retina_text</item>
         <item name="colorSurface">@color/retina_surface</item>
+        <item name="colorSurfaceContainer">@color/retina_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/retina_field</item>
         <item name="colorOnSurface">@color/retina_text</item>
         <item name="colorOnSurfaceVariant">@color/retina_secondary</item>
         <item name="colorOutline">@color/retina_outline</item>
@@ -31,12 +33,17 @@
         <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 
+    <style name="RetinaAmoled">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
+    </style>
+
     <style name="RetinaBottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/RetinaBottomSheetSurface</item>
     </style>
 
     <style name="RetinaBottomSheetSurface" parent="Widget.Material3.BottomSheet.Modal">
-        <item name="backgroundTint">@color/retina_page</item>
+        <item name="backgroundTint">?attr/colorSurface</item>
     </style>
 
     <style name="FilePickerTheme.AlertDialog" parent="Theme.AppCompat.DayNight.Dialog.Alert">
@@ -46,7 +53,7 @@
     <!-- theme for player UI -->
     <style name="AppTheme" parent="RetinaPlayerTheme" />
 
-    <style name="RetinaPlayerTheme" parent="Theme.AppCompat.DayNight">
+    <style name="RetinaPlayerTheme" parent="RetinaTheme">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="colorAccent">@color/retina_accent</item>

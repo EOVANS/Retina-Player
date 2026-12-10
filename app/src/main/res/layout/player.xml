@@ -29,7 +29,7 @@
             android:layout_marginBottom="60dp"
             android:background="@drawable/retina_player_panel"
             android:paddingHorizontal="6dp"
-            android:paddingVertical="6dp"
+            android:paddingVertical="3dp"
             android:orientation="vertical">
 
             <LinearLayout
@@ -78,133 +78,137 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/controls_seekbar_group"
+                android:id="@+id/controls_track_group"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layoutDirection="ltr"
-                android:orientation="horizontal"
-                android:weightSum="100">
-
-                <ImageButton
-                    android:id="@+id/prevBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="48dp"
-                    android:minHeight="48dp"
-                    android:background="@drawable/retina_player_button"
-                    android:contentDescription="@string/dialog_prev"
-                    app:srcCompat="@drawable/ic_skip_previous_black_24dp"
-                    app:tint="@color/tint_normal" />
-
-                <TextView
-                    android:id="@+id/playbackPositionTxt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:padding="8dp"
-                    android:textColor="@android:color/white"
-                    tools:text="00:00" />
-
-                <SeekBar
-                    android:id="@+id/playbackSeekbar"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="center_vertical"
-                    android:layout_weight="100"
-                    android:minHeight="24dp"
-                    android:progressBackgroundTint="@color/tint_seekbar_bg"
-                    android:progressTint="#BBD0FF"
-                    android:thumbTint="#E5EDFF" />
-
-                <TextView
-                    android:id="@+id/playbackDurationTxt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:padding="8dp"
-                    android:textColor="@android:color/white"
-                    tools:text="13:37" />
-
-                <ImageButton
-                    android:id="@+id/nextBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="48dp"
-                    android:minHeight="48dp"
-                    android:background="@drawable/retina_player_button"
-                    android:contentDescription="@string/dialog_next"
-                    app:srcCompat="@drawable/ic_skip_next_black_24dp"
-                    app:tint="@color/tint_normal" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/controls_button_group"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layoutDirection="ltr"
-                android:gravity="center"
+                android:layout_height="wrap_content"
+                android:gravity="end|center_vertical"
                 android:orientation="horizontal">
 
                 <ImageButton
-                    android:id="@+id/cycleAudioBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="48dp"
-                    android:minHeight="48dp"
-                    android:background="@drawable/retina_player_button"
-                    android:contentDescription="@string/track_audio"
-                    app:srcCompat="@drawable/ic_audiotrack_black_24dp"
-                    app:tint="@color/tint_normal" />
-
-                <ImageButton
                     android:id="@+id/cycleSubsBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="48dp"
-                    android:minHeight="48dp"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
                     android:background="@drawable/retina_player_button"
                     android:contentDescription="@string/track_subs"
                     app:srcCompat="@drawable/ic_subtitles_black_24dp"
                     app:tint="@color/tint_normal" />
 
                 <ImageButton
-                    android:id="@+id/playBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="60dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/retina_player_play"
-                    android:contentDescription="@string/btn_play"
-                    android:textColor="@android:color/white"
-                    app:tint="@color/tint_normal"
-                    tools:src="@drawable/ic_play_arrow_black_24dp" />
+                    android:id="@+id/cycleAudioBtn"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/track_audio"
+                    app:srcCompat="@drawable/ic_audiotrack_black_24dp"
+                    app:tint="@color/tint_normal" />
 
                 <Button
                     android:id="@+id/cycleDecoderBtn"
                     style="?buttonBarButtonStyle"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:minWidth="48dp"
+                    android:layout_height="38dp"
+                    android:minWidth="46dp"
                     android:paddingHorizontal="6dp"
                     android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/retina_decoder"
                     android:textColor="@android:color/white"
                     tools:text="HW+" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:layoutDirection="ltr"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="6dp">
+
+                <TextView
+                    android:id="@+id/playbackPositionTxt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:textSize="12sp"
+                    android:textColor="@color/tint_normal"
+                    tools:text="00:00" />
+
+                <SeekBar
+                    android:id="@+id/playbackSeekbar"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="4dp"
+                    android:contentDescription="@string/retina_playback_progress" />
+
+                <TextView
+                    android:id="@+id/playbackDurationTxt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical|end"
+                    android:singleLine="true"
+                    android:textSize="12sp"
+                    android:textColor="@color/tint_normal"
+                    tools:text="13:37" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/controls_button_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layoutDirection="ltr"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/resizeBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/retina_screen_size"
+                    app:srcCompat="@drawable/ic_retina_screen_size"
+                    app:tint="@color/tint_normal" />
+                <ImageButton
+                    android:id="@+id/nextBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/dialog_next"
+                    app:srcCompat="@drawable/ic_skip_next_black_24dp"
+                    app:tint="@color/tint_normal" />
+                <ImageButton
+                    android:id="@+id/playBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1.25"
+                    android:background="@drawable/retina_player_play"
+                    android:contentDescription="@string/btn_play"
+                    app:srcCompat="@drawable/ic_play_arrow_black_24dp"
+                    app:tint="@color/tint_normal" />
+                <ImageButton
+                    android:id="@+id/prevBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/dialog_prev"
+                    app:srcCompat="@drawable/ic_skip_previous_black_24dp"
+                    app:tint="@color/tint_normal" />
 
                 <Button
                     android:id="@+id/cycleSpeedBtn"
                     style="?buttonBarButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:minWidth="48dp"
-                    android:paddingHorizontal="6dp"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="2dp"
                     android:background="@drawable/retina_player_button"
+                    android:singleLine="true"
+                    android:textAllCaps="false"
                     android:textColor="@android:color/white"
-                    tools:text="1.00X" />
-
+                    tools:text="1x" />
             </LinearLayout>
         </LinearLayout>
 
@@ -227,26 +231,6 @@
             tools:visibility="visible" />
 
         <TextView
-            android:id="@+id/enhancementStatusTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
-            android:layout_below="@id/statsTextView"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/retina_player_panel"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="5dp"
-            android:shadowColor="#000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="1"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:visibility="gone"
-            tools:text="SR A" />
-
-        <TextView
             android:id="@+id/gestureTextView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -262,72 +246,120 @@
             android:visibility="gone"
             tools:text="[gesture]" />
 
-        <LinearLayout
-            android:id="@+id/top_controls"
-            style="?buttonBarStyle"
+        <TextView
+            android:id="@+id/boostStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:layout_alignParentEnd="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="6dp"
+            android:accessibilityLiveRegion="polite"
+            android:drawablePadding="6dp"
+            android:gravity="center"
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="4dp"
+            android:text="@string/retina_boost_speed"
+            android:textColor="@android:color/white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/top_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/retina_player_top_panel"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="3dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageButton
-                android:id="@+id/topLockBtn"
-                style="?buttonBarButtonStyle"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/retina_player_button"
-                android:contentDescription="@string/retina_lock_controls"
-                android:padding="4dp"
-                app:srcCompat="@drawable/ic_lock_24dp"
-                app:tint="@color/tint_normal" />
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp">
 
-            <ImageButton
-                android:id="@+id/topPiPBtn"
-                style="?buttonBarButtonStyle"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/retina_player_button"
-                android:contentDescription="@string/retina_picture_in_picture"
-                android:padding="4dp"
-                app:srcCompat="@drawable/ic_picture_in_picture_24dp"
-                app:tint="@color/tint_normal" />
+                <TextView
+                    android:id="@+id/enhancementStatusTextView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start|center_vertical"
+                    android:background="@drawable/retina_player_panel"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    tools:text="SR A"
+                    tools:visibility="visible" />
+            </FrameLayout>
 
-            <ImageButton
-                android:id="@+id/topEnhanceBtn"
-                style="?buttonBarButtonStyle"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/enhancement_title"
-                android:background="@drawable/retina_player_play"
-                android:padding="4dp"
-                app:srcCompat="@drawable/ic_auto_awesome_24dp"
-                app:tint="@color/tint_normal" />
+            <LinearLayout
+                android:id="@+id/top_buttons"
+                style="?buttonBarStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/retina_player_top_panel"
+                android:orientation="horizontal"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="3dp">
 
-            <ImageButton
-                android:id="@+id/topMenuBtn"
-                style="?buttonBarButtonStyle"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/retina_player_button"
-                android:contentDescription="@string/action_settings"
-                android:padding="4dp"
-                app:srcCompat="@drawable/ic_settings_black_24dp"
-                app:tint="@color/tint_normal" />
+                <ImageButton
+                    android:id="@+id/topLockBtn"
+                    style="?buttonBarButtonStyle"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/retina_lock_controls"
+                    android:padding="4dp"
+                    app:srcCompat="@drawable/ic_lock_24dp"
+                    app:tint="@color/tint_normal" />
 
+                <ImageButton
+                    android:id="@+id/topPiPBtn"
+                    style="?buttonBarButtonStyle"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/retina_picture_in_picture"
+                    android:padding="4dp"
+                    app:srcCompat="@drawable/ic_picture_in_picture_24dp"
+                    app:tint="@color/tint_normal" />
+
+                <ImageButton
+                    android:id="@+id/topEnhanceBtn"
+                    style="?buttonBarButtonStyle"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:contentDescription="@string/enhancement_title"
+                    android:background="@drawable/retina_player_play"
+                    android:padding="4dp"
+                    app:srcCompat="@drawable/ic_auto_awesome_24dp"
+                    app:tint="@color/tint_normal" />
+
+                <ImageButton
+                    android:id="@+id/topMenuBtn"
+                    style="?buttonBarButtonStyle"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/retina_player_button"
+                    android:contentDescription="@string/action_settings"
+                    android:padding="4dp"
+                    app:srcCompat="@drawable/ic_settings_black_24dp"
+                    app:tint="@color/tint_normal" />
+
+            </LinearLayout>
         </LinearLayout>
 
         <!-- mismatching width/height so that the button appears exactly square?! -->
         <ImageButton
             android:id="@+id/unlockBtn"
-            android:layout_width="48dp"
-            android:layout_height="52dp"
+            android:layout_width="40dp"
+            android:layout_height="42dp"
             android:layout_alignParentTop="true"
             android:layout_alignParentEnd="true"
             android:layout_marginStart="24dp"

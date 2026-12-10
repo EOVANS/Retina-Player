@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="retina_about_summary">應用程式資訊、隱私及組建版本</string>
+    <string name="retina_about_tagline">支援裝置端畫質增強的本機影片播放器。</string>
+    <string name="retina_about_version_badge">版本 %1$s</string>
+    <string name="retina_about_local">本機播放</string>
+    <string name="retina_about_enhancement">裝置端畫質增強</string>
+    <string name="retina_about_material">Material 3</string>
+    <string name="retina_about_privacy">隱私</string>
+    <string name="retina_about_privacy_body">本機影片和觀看記錄保存在裝置上。開啟網路串流時，應用程式會連線至網路。</string>
+    <string name="retina_about_versions">版本資訊</string>
+    <string name="retina_about_versions_hint">應用程式組建及播放引擎</string>
+    <string name="retina_about_build">組建資訊</string>
+    <string name="retina_about_app_version">應用程式版本</string>
+    <string name="retina_about_engine">播放引擎</string>
+    <string name="retina_about_technology">技術</string>
+    <string name="retina_about_technology_hint">Retina Player 使用的主要技術</string>
+    <string name="retina_about_material_body">動態配色與 Android 原生介面</string>
+    <string name="retina_about_core_body">影片解碼、播放及算繪</string>
+    <string name="retina_about_shader_body">裝置端 GLSL 超解析度</string>
+    <string name="retina_license_project">專案原始碼</string>
+    <string name="retina_license_third_party_hint">Retina Player 所使用元件的授權條款。</string>
+    <string name="retina_scaler_default">預設</string>
+</resources>

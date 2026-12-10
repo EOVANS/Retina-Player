@@ -1,31 +1,36 @@
 package `is`.xyz.mpv.enhancement
 
 import `is`.xyz.mpv.MPVLib
+import `is`.xyz.mpv.R
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.preference.PreferenceManager
 import android.util.Log
+import androidx.core.content.ContextCompat
 
 /**
  * The single scheduling entry point for quality enhancement.
  *
  * Responsibilities:
- *  - resolve the user profile against device/source capabilities,
+ *  - resolve the independently selected super resolution / interpolation modes,
  *  - apply super resolution through libmpv properties,
  *  - roll back automatically when a shader fails to compile.
  */
 class EnhancementManager(private val context: Context) {
     companion object {
         private const val TAG = "mpv.enhancement"
-        const val PREF_PROFILE = "enh_profile"
         const val PREF_SUPERRES = "enh_superres"
+        private const val PREF_VIDEO_INTERPOLATION = "video_interpolation"
+        private const val PREF_VIDEO_SYNC = "video_sync"
+        private const val PREF_INTERP_TARGET = "video_interp_target"
     }
 
     private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var appliedSuperRes = SuperResMode.OFF
+    private var appliedInterpolation = InterpMode.OFF
     private var lastState: EnhancementState? = null
 
     /** Called on the main thread whenever [lastState] changed. */
@@ -36,36 +41,29 @@ class EnhancementManager(private val context: Context) {
 
     fun state(): EnhancementState? = lastState
 
-    private fun requestedProfile(): EnhancementProfile {
-        val saved = prefs.getString(PREF_PROFILE, null)
-        return if (saved != null) EnhancementProfile.fromPref(saved) else
-            if (requestedSuperRes() != SuperResMode.OFF) EnhancementProfile.QUALITY
-            else EnhancementProfile.OFF
-    }
-
     private fun requestedSuperRes(): SuperResMode = when (val saved = prefs.getString(PREF_SUPERRES, null)) {
-        "auto" -> DevicePerformance.superRes
-        null -> if (prefs.getString(PREF_PROFILE, null) == EnhancementProfile.QUALITY.prefValue)
-            SuperResMode.ANIME4K_A else DevicePerformance.superRes
+        null, "auto" -> DevicePerformance.superRes
         else -> SuperResMode.fromPref(saved)
     }
 
-    fun setProfile(profile: EnhancementProfile) {
-        prefs.edit().putString(PREF_PROFILE, profile.prefValue).apply()
-        apply()
-    }
+    private fun requestedInterpolation(): InterpMode =
+        if (prefs.getBoolean(PREF_VIDEO_INTERPOLATION, DevicePerformance.temporalInterpolation(context)))
+            InterpMode.AUTO else InterpMode.OFF
 
     fun setSuperRes(mode: SuperResMode) {
         prefs.edit().putString(PREF_SUPERRES, mode.prefValue).apply()
         apply()
     }
 
+    fun setInterpolation(enabled: Boolean) {
+        prefs.edit().putBoolean(PREF_VIDEO_INTERPOLATION, enabled).apply()
+        apply()
+    }
+
     /** Computes the state without touching mpv; used by the panel before playback starts. */
     fun probe(): EnhancementState {
         val caps = CapabilityDetector.report(context)
-        val profile = requestedProfile()
-        val requested = requestedSuperRes()
-        return resolve(profile, requested, caps)
+        return resolve(requestedSuperRes(), requestedInterpolation(), caps)
     }
 
     /** Re-resolves and pushes the result to mpv. Call after a file is loaded. */
@@ -85,47 +83,102 @@ class EnhancementManager(private val context: Context) {
             superRes = SuperResMode.OFF
         }
         appliedSuperRes = superRes
+        appliedInterpolation = applyInterpolation(
+            probe.effectiveInterpolation,
+            probe.capabilities.source.fps
+        )
 
-        val state = probe.copy(effectiveSuperRes = superRes)
+        val state = probe.copy(effectiveSuperRes = superRes, effectiveInterpolation = appliedInterpolation)
         lastState = state
         mainHandler.post { onStateChanged?.invoke() }
     }
 
+    /**
+     * Applies mpv's generic GPU interpolation (temporal frame mixing) through properties.
+     * It is the universal fallback until the ANVIL NPU module is integrated.
+     */
+    private fun applyInterpolation(mode: InterpMode, sourceFps: Double): InterpMode {
+        if (mode == InterpMode.AUTO) {
+            applyTargetFps(sourceFps)
+            MPVLib.setPropertyBoolean("interpolation", true)
+            val sync = MPVLib.getPropertyString("video-sync").orEmpty()
+            if (!sync.startsWith("display-"))
+                MPVLib.setPropertyString("video-sync", "display-resample")
+            return if (MPVLib.getPropertyBoolean("interpolation") == true) InterpMode.AUTO else InterpMode.OFF
+        }
+        MPVLib.setPropertyBoolean("interpolation", false)
+        val sync = prefs.getString(PREF_VIDEO_SYNC, null)
+            ?: context.getString(R.string.pref_video_interpolation_sync_default)
+        MPVLib.setPropertyString("video-sync", sync)
+        restoreDisplayFps()
+        return InterpMode.OFF
+    }
+
+    /**
+     * mpv interpolates towards the assumed display rate, so the target is realized through
+     * display-fps-override. It is capped by the real refresh rate and never lowered below
+     * the source frame rate.
+     */
+    private fun applyTargetFps(sourceFps: Double) {
+        val display = displayFps()
+        val native = sourceFps.takeIf { it > 0.0 } ?: 0.0
+        val desired = desiredFps(native).takeIf { it > 0.0 } ?: display
+        val target = maxOf(desired, native).coerceAtMost(display)
+        Log.d(TAG, "Interpolation target: source=$native display=$display target=$target")
+        MPVLib.setPropertyString("display-fps-override", target.toString())
+    }
+
+    private fun restoreDisplayFps() {
+        MPVLib.setPropertyString("display-fps-override", displayFps().toString())
+    }
+
+    private fun displayFps(): Double {
+        val rate = ContextCompat.getDisplayOrDefault(context).mode.refreshRate.toDouble()
+        return if (rate > 1.0) rate else 60.0
+    }
+
     fun clear() {
         appliedSuperRes = SuperResMode.OFF
+        appliedInterpolation = applyInterpolation(InterpMode.OFF, 0.0)
         ShaderRepository.clear()
-        lastState = lastState?.copy(effectiveSuperRes = SuperResMode.OFF)
+        lastState = lastState?.copy(
+            effectiveSuperRes = SuperResMode.OFF,
+            effectiveInterpolation = appliedInterpolation
+        )
         mainHandler.post { onStateChanged?.invoke() }
     }
 
     private fun resolve(
-        profile: EnhancementProfile,
-        requested: SuperResMode,
+        requestedSuperRes: SuperResMode,
+        requestedInterpolation: InterpMode,
         caps: CapabilityReport
     ): EnhancementState {
-        val srWanted = when (profile) {
-            EnhancementProfile.OFF -> SuperResMode.OFF
-            EnhancementProfile.QUALITY ->
-                if (requested == SuperResMode.GSR && !caps.gsrAvailable) SuperResMode.ANIME4K_A else requested
-            EnhancementProfile.SMOOTH -> SuperResMode.OFF
-            EnhancementProfile.BALANCED -> SuperResMode.ANIME4K_A
+        val superRes = when {
+            !caps.superResAvailable -> SuperResMode.OFF
+            requestedSuperRes == SuperResMode.GSR && !caps.gsrAvailable -> SuperResMode.OFF
+            else -> requestedSuperRes
         }
-        val superRes = if (caps.superResAvailable) srWanted else SuperResMode.OFF
-
-        val interpWanted = when (profile) {
-            EnhancementProfile.SMOOTH, EnhancementProfile.BALANCED -> InterpMode.AUTO
-            else -> if (prefs.contains(PREF_PROFILE)) InterpMode.OFF else DevicePerformance.interpolation
-        }
-        // ANVIL is not wired up yet; capabilities already report it as unavailable.
-        val interp = if (caps.interpolationAvailable) interpWanted else InterpMode.OFF
+        val interp = if (caps.interpolationAvailable) requestedInterpolation else InterpMode.OFF
+        val desiredFps = if (interp == InterpMode.AUTO) desiredFps(caps.source.fps) else 0.0
 
         return EnhancementState(
-            profile = profile,
-            requestedSuperRes = requested,
             effectiveSuperRes = superRes,
             effectiveInterpolation = interp,
+            desiredInterpolationFps = desiredFps,
             capabilities = caps
         )
+    }
+
+    /** Frame rate requested by the target setting, before the display refresh cap. */
+    private fun desiredFps(sourceFps: Double): Double {
+        val fixed = prefs.getString(PREF_INTERP_TARGET, "auto")?.toDoubleOrNull()
+        if (fixed != null) return fixed
+        return when {
+            sourceFps <= 0.0 -> 0.0
+            sourceFps < 60.0 -> 60.0
+            sourceFps < 120.0 -> 120.0
+            else -> sourceFps
+        }
     }
 
     /** Watches mpv logs so a rejected shader chain is rolled back instead of showing a black frame. */

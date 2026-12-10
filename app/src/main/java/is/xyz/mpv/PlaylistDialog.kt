@@ -1,6 +1,8 @@
 package `is`.xyz.mpv
 
 import `is`.xyz.mpv.databinding.DialogPlaylistBinding
+import `is`.xyz.mpv.ui.feedback
+import `is`.xyz.mpv.ui.uiColor
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.util.Log
@@ -35,6 +37,8 @@ internal class PlaylistDialog(private val player: MPVView) {
 
         binding.fileBtn.setOnClickListener { listeners?.pickFile() }
         binding.urlBtn.setOnClickListener { listeners?.openUrl() }
+        binding.fileBtn.background = binding.root.context.feedback(R.color.retina_field, 16)
+        binding.urlBtn.background = binding.root.context.feedback(R.color.retina_field, 16)
 
         binding.shuffleBtn.setOnClickListener {
             player.changeShuffle(true)
@@ -45,7 +49,6 @@ internal class PlaylistDialog(private val player: MPVView) {
             refresh()
         }
 
-        Utils.handleInsetsAsPadding(binding.root)
         return binding.root
     }
 
@@ -65,26 +68,30 @@ internal class PlaylistDialog(private val player: MPVView) {
             binding.list.parent.requestLayout()
         }
 
-        val accent = ContextCompat.getColor(binding.root.context, R.color.accent)
+        val context = binding.root.context
+        val accent = context.uiColor(R.color.retina_accent)
+        val text = context.uiColor(R.color.retina_text)
         val disabled = ContextCompat.getColor(binding.root.context, R.color.alpha_disabled)
         //
         val shuffleState = player.getShuffle()
         binding.shuffleBtn.apply {
             isEnabled = playlist.size > 1
+            background = context.feedback(if (shuffleState) R.color.retina_accent_surface else R.color.retina_field, 100)
             imageTintList = if (isEnabled)
-                if (shuffleState) ColorStateList.valueOf(accent) else null
+                ColorStateList.valueOf(if (shuffleState) accent else text)
             else
                 ColorStateList.valueOf(disabled)
         }
         val repeatState = player.getRepeat()
         binding.repeatBtn.apply {
-            imageTintList = if (repeatState > 0) ColorStateList.valueOf(accent) else null
+            background = context.feedback(if (repeatState > 0) R.color.retina_accent_surface else R.color.retina_field, 100)
+            imageTintList = ColorStateList.valueOf(if (repeatState > 0) accent else text)
             setImageResource(if (repeatState == 2) R.drawable.ic_repeat_one_24dp else R.drawable.ic_repeat_24dp)
         }
     }
 
     private fun clickItem(position: Int) {
-        val item = playlist[position]
+        val item = playlist.getOrNull(position) ?: return
         listeners?.onItemPicked(item)
     }
 
@@ -105,6 +112,11 @@ internal class PlaylistDialog(private val player: MPVView) {
             fun bind(item: MPVView.PlaylistItem, selected: Boolean) {
                 textView.text = item.title ?: Utils.fileBasename(item.filename)
                 textView.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+                textView.setTextColor(itemView.context.uiColor(R.color.retina_text))
+                itemView.isSelected = selected
+                itemView.background = itemView.context.feedback(
+                    if (selected) R.color.retina_accent_surface else android.R.color.transparent, 14
+                )
             }
         }
 

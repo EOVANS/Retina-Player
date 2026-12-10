@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <is.xyz.mpv.preferences.HeroPreference
+        app:key="sr_hero"
+        app:heroKind="comparison"
+        app:heroImage="@drawable/retina_sr_hero"
+        app:heroCaption="@string/retina_sr_hero_caption" />
+
+    <PreferenceCategory app:title="@string/retina_sr_settings">
+        <ListPreference
+            app:key="enh_superres"
+            app:title="@string/retina_sr_strength"
+            app:iconSpaceReserved="false"
+            app:defaultValue="auto"
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_sr_entries"
+            app:entryValues="@array/retina_sr_values" />
+
+        <ListPreference
+            app:key="video_scale"
+            app:title="@string/retina_sr_scale_up"
+            app:iconSpaceReserved="false"
+            app:defaultValue=""
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_scale_entries"
+            app:entryValues="@array/retina_scale_values" />
+
+        <ListPreference
+            app:key="video_downscale"
+            app:title="@string/retina_sr_scale_down"
+            app:iconSpaceReserved="false"
+            app:defaultValue=""
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_scale_entries"
+            app:entryValues="@array/retina_scale_values" />
+
+        <ListPreference
+            app:key="video_debanding"
+            app:title="@string/retina_sr_deband"
+            app:iconSpaceReserved="false"
+            app:defaultValue=""
+            app:useSimpleSummaryProvider="true"
+            app:entries="@array/retina_deband_entries"
+            app:entryValues="@array/retina_deband_values" />
+    </PreferenceCategory>
+
+    <Preference
+        app:key="sr_note"
+        app:iconSpaceReserved="false"
+        app:selectable="false"
+        app:summary="@string/retina_sr_note" />
+</PreferenceScreen>

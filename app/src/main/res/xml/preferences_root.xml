@@ -27,6 +27,32 @@
             app:summary="@string/pref_header_gestures_summary" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/retina_section_enhancement">
+        <Preference
+            app:title="@string/retina_sr_page_title"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$SuperResolutionPreference"
+            app:icon="@drawable/round_video_settings_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/retina_sr_page_summary" />
+
+        <Preference
+            app:title="@string/retina_interp_page_title"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$InterpolationPreference"
+            app:icon="@drawable/round_play_arrow_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/retina_interp_page_summary" />
+
+        <Preference
+            app:title="@string/retina_hdr_page_title"
+            app:iconSpaceReserved="false"
+            app:fragment="is.xyz.mpv.preferences.PreferenceActivity$HdrPreference"
+            app:icon="@drawable/round_hdr_24"
+            app:layout="@layout/retina_preference_row"
+            app:summary="@string/retina_hdr_page_summary" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/retina_section_advanced">
         <Preference
             app:title="@string/retina_advanced_settings"
@@ -56,8 +82,8 @@
 
         <Preference app:icon="@drawable/round_info_24"
             app:layout="@layout/retina_preference_row"
-            app:fragment="is.xyz.mpv.ui.DeveloperPage"
-            app:summary="@string/retina_developer_team"
+            app:fragment="is.xyz.mpv.ui.AboutPage"
+            app:summary="@string/retina_about_summary"
             app:title="@string/retina_about" />
         <Preference
             app:title="@string/retina_license_entry"
